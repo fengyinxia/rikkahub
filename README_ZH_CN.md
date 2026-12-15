@@ -2,96 +2,123 @@
   <img src="docs/icon.png" alt="App 图标" width="100" />
   <h1>RikkaHub</h1>
 
-一个原生Android LLM 聊天客户端，支持切换不同的供应商进行聊天 🤖💬
+基于 Jetpack Compose 与 Material 3 Expressive 的原生 Android LLM 聊天客户端，支持多种 AI 供应商。
 
 [English](README.md) | [繁體中文](README_ZH_TW.md) | 简体中文
-
-点击链接加入群聊 👉 [【RikkaHub】](https://qm.qq.com/q/I8MSU0FkOu)
-
 </div>
 
 <div align="center">
   <img src="docs/img/poster.png" alt="RikkaHub" width="800" />
 </div>
 
+## 项目简介
 
-## 🚀 下载
+RikkaHub 是一个原生 Android 聊天客户端，可以在一个应用里切换不同的 AI 供应商，支持 OpenAI / Google / Anthropic 兼容 API 以及官方订阅账号登录，并集成了智能体工具、工作区、Web 访问、媒体生成等功能。
 
-🔗 [前往官网下载](https://rikka-ai.com/download)（推荐）
+本仓库基于 [RikkaHub](https://github.com/rikkahub/rikkahub) 修改，新增了订阅账号供应商并精简了发布构建配置：
 
-🔗 [前往 Google Play 下载](https://play.google.com/store/apps/details?id=me.rerere.rikkahub)
+- 新增 **Command Code** 订阅账号支持
+- 新增 **WorkBuddy AI（国际版）** 订阅账号支持
+- 移除 Firebase / Play 渠道依赖，Release 包仅构建 `arm64-v8a`
+- 新增本地签名配置和 GitHub Actions 自动打包工作流
 
-> [!WARNING]
-> RikkaHub 存在许多 fork 版本，fork 版本出现问题与 RikkaHub 无关，请谨慎使用 fork 版本，避免隐私泄露或者过度索要权限问题。
+## 功能特色
 
-## 💖 赞助商
-
-| 赞助商 | 介绍 |
-|:---:|:---|
-| <img src="docs/sponsors/yuncai.png" alt="云彩 AI" width="120" /><br /><b><a href="https://yuncai.chat/sign-up?utm_source=rik">云彩 AI☁️</a></b> | <b>云彩 AI — 让每一次心动，都在云彩相逢</b><br />站内主打 <b>AI RP（AI 角色扮演）</b>，稳定提供 <b>Claude、Gemini</b>，更有<b>自部署 DeepSeek 毫无限制</b>，畅聊无阻！价格实惠，<b>入站即送免费额度</b> 👉 <a href="https://yuncai.chat/sign-up?utm_source=rik">点击立即体验</a> |
-| <img src="docs/sponsors/cheapai.png" alt="CheapAI" width="50" /><br /><b><a href="https://cheapai.info/sign-up?utm_source=rik">CheapAI💸</a></b> | <b>CheapAI — 人如其名，把 API 价格打下来</b><br />独创<b>动态倍率</b>机制，随号池实时调价，花更少的钱跑更多 Token。预算有限直接冲高折扣的<b>跌破底价</b>；需要高稳也有<b>Pro / 官 Key 分组</b>可选，支持多种便捷支付 👉 <a href="https://cheapai.info/sign-up?utm_source=rik">立马省钱</a> |
-| <img src="docs/sponsors/sta1n.png" alt="STA1N API" width="50" /><br /><b><a href="https://sta1n.ai">STA1N API🍪</a></b> | 感谢<a href="https://sta1n.ai">STA1N API</a>对本项目的赞助！主营 RP 的站。 |
-| <img src="docs/sponsors/api-mart.png" alt="APIMart" width="50" /><br /><b><a href="https://go.apimart.ai/gh-rikkahub">APIMart</a></b> | 感谢 APIMart 赞助了本项目！APIMart 是专注 AI 图片/视频生成的低价 API 平台，GPT-Image-2 低至 $0.006/张，1 美元可出图 160+ 张。图片、视频一套异步 API 通吃，提交任务拿 ID、回调取结果，跑批万张不超时、换模型不改代码。按量付费、无月费，通过<a href="https://go.apimart.ai/gh-rikkahub">此注册链接</a>注册即可开用。 |
-| <img src="docs/sponsors/naapi.png" alt="钠API" width="50" /><br /><b><a href="https://naapi.cc/register?aff=rikkahub">钠API</a></b> | 感谢<a href="https://naapi.cc/register?aff=rikkahub">钠API</a>对本项目的赞助！钠API（naapi.cc）是 OpenAI 兼容的 LLM 网关，以优惠价格提供 OpenAI、Anthropic、Google 等 300+ 模型访问。一个 base URL 加一个 key 即可接入；多线路冗余、自动故障切换，长链路 SSE 不中断；按量付费、充值额度 1:1，无订阅、无隐藏加价。 |
-| <img src="docs/sponsors/maru.png" alt="MaruCode" width="50" /><br /><b><a href="https://api.muteki.site/register?aff=Rikkahub&promo=Rikkahub">MaruCode</a></b> | <b><a href="https://api.muteki.site/register?aff=Rikkahub&promo=Rikkahub">MaruCode</a></b> 是一家偶尔做做慈善的小破站 API，自营号池，主要提供 Codex、Claude Code、GPT Image 等主流模型，支持 Websocket 协议，明码标价(Codex 0.25x, CC 1.5x)，透明汇率(1:1)，<a href="https://api.muteki.site/register?aff=Rikkahub&promo=Rikkahub">新用户注册送 2 刀</a>。<a href="https://images-2.muteki.site">生图工作台🖼️</a> |
-
-## ✨ 功能特色
-
-- 🎨 现代化安卓APP设计（Material 3 Expressive / 预测性返回）
-- 📦 工作区：基于 proot 的 Linux 智能体环境
+- 🎨 Material 3 Expressive 现代安卓设计
 - 📱 Phone Use：让 AI 操控手机
+- 📦 工作区：基于 proot 的 Linux 智能体环境
 - 🎬 媒体生成（图片、视频）
-- 🔄 多种类型的供应商支持：自定义 API / URL / 模型（兼容 OpenAI、Google、Anthropic API），以及订阅账号登录（ChatGPT、Grok、Command Code、WorkBuddy AI 国际版）
-- 🖥️ Web多端访问支持
+- 🔄 多种 AI 供应商：自定义 API / URL / 模型（兼容 OpenAI、Google、Anthropic），以及订阅账号登录（ChatGPT、Grok、Command Code、WorkBuddy AI）
+- 🖥️ Web 多端访问支持
 - 🛠️ MCP 与 Skills 支持
-- 📝 Markdown 渲染（支持代码高亮、数学公式、表格、Mermaid）
-- 🔍 搜索功能（Exa、Tavily、Zhipu、LinkUp、Brave、Perplexity、..）
+- 📝 Markdown 渲染（代码高亮、数学公式、表格、Mermaid）
+- 🔍 搜索功能（Exa、Tavily、Zhipu、LinkUp、Brave、Perplexity 等）
 - 🧩 Prompt 变量（模型名称、时间等）
-- 🤳 二维码导出和导入提供商
+- 🤳 提供商二维码导出与导入
 - 🤖 智能体自定义
 - 🧠 基于文件的记忆
-- 📝 AI翻译
-- 🌐 自定义HTTP请求头和请求体
+- 📝 AI 翻译
+- 🌐 自定义 HTTP 请求头和请求体
 - 💌 SillyTavern 角色卡导入
 
-## ✨ 开发
+## 支持的供应商
 
-> [!IMPORTANT]
-> 本项目不接受 Pull Request（PR）。
+| 类型 | 供应商 |
+|---|---|
+| 自定义 API | 兼容 OpenAI、Google、Anthropic 的接口，可自定义 Base URL 与模型 |
+| 订阅账号 | ChatGPT、Grok、Command Code、WorkBuddy AI（国际版） |
 
-本项目使用[Android Studio](https://developer.android.com/studio)开发。
+说明：
 
-技术栈文档:
+- 订阅账号供应商通过浏览器登录，凭据仅保存在本机，属于实验性功能；服务方可能随时调整或限制访问。
+- **WorkBuddy AI** 目前仅支持国际版（`www.workbuddy.ai`）：模型列表从 `/v3/config` 读取并在失败时回退内置列表，账号积分显示在用量卡片中。
+- **Command Code** 通过 Command Code Studio 浏览器流程登录，模型目录和订阅用量来自其 API。
+- 本仓库的最新构建包见 [GitHub Releases](https://github.com/fengyinxia/rikkahub/releases)（arm64-v8a APK）。
 
-- [Kotlin](https://kotlinlang.org/) (开发语言)
-- [Koin](https://insert-koin.io/) (依赖注入)
-- [Jetpack Compose](https://developer.android.com/jetpack/compose) (UI 框架)
-- [DataStore](https://developer.android.com/topic/libraries/architecture/datastore?hl=zh-cn#preferences-datastore) (
-  偏好数据存储)
-- [Room](https://developer.android.com/training/data-storage/room) (数据库)
-- [Coil](https://coil-kt.github.io/coil/) (图片加载)
-- [Material 3 Expressive](https://m3.material.io/) (UI 设计)
-- [Navigation 3](https://developer.android.com/guide/navigation/navigation-3) (导航)
-- [Okhttp](https://square.github.io/okhttp/) (HTTP 客户端)
-- [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization) (Json序列化)
+## 构建
 
-## 💰 捐赠
+环境要求：
 
-* [Ko-fi](https://ko-fi.com/reovodev)
-* [爱发电](https://afdian.com/a/reovo)
+- Android Studio，或 JDK 17+ 与 Android SDK
+- 构建 `web-ui` 需要 Node.js 22 与 pnpm 11
 
-## ⭐ Star History
+常用 Gradle 命令：
 
-如果喜欢这个项目，请给个Star ⭐
+```bash
+./gradlew assembleDebug     # 构建 Debug APK
+./gradlew assembleRelease   # 构建 Release APK（arm64-v8a）
+./gradlew test              # 运行 JVM 单元测试
+./gradlew lint              # 运行 Android Lint
+./gradlew spotlessApply     # 格式化改动过的 Kotlin 文件
+```
 
-<a href="https://www.star-history.com/?type=date&repos=re-ovo%2Frikkahub">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=re-ovo/rikkahub&type=date&theme=dark&legend=top-left&sealed_token=qSytWeq7LkzQQViTjK0MYlvvA_qkfuwjOxOqgbRpLUZZwok5rO6LXhpVL7Mq-q3o89BfKpzE7g66BCy18H6eiqTsD8czD0J-HejLqmHy-npcvCTHu11wZw" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=re-ovo/rikkahub&type=date&legend=top-left&sealed_token=qSytWeq7LkzQQViTjK0MYlvvA_qkfuwjOxOqgbRpLUZZwok5rO6LXhpVL7Mq-q3o89BfKpzE7g66BCy18H6eiqTsD8czD0J-HejLqmHy-npcvCTHu11wZw" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=re-ovo/rikkahub&type=date&legend=top-left&sealed_token=qSytWeq7LkzQQViTjK0MYlvvA_qkfuwjOxOqgbRpLUZZwok5rO6LXhpVL7Mq-q3o89BfKpzE7g66BCy18H6eiqTsD8czD0J-HejLqmHy-npcvCTHu11wZw" />
- </picture>
-</a>
+说明：
 
-## 📄 许可证
+- 构建不再需要 `google-services.json`。
+- `web-ui` 由 `web` 模块的 pre-build 任务自动构建；全新检出的仓库需先在 `web-ui/` 目录执行 `pnpm install --frozen-lockfile`。
+- Release 签名从项目根目录未跟踪的 `local.properties` 读取 `storeFile`、`storePassword`、`keyAlias`、`keyPassword`。
 
-本项目基于 [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0) 开源。
+## 自动打包工作流
+
+`.github/workflows/` 中包含两个工作流：
+
+- **Release**（`release.yml`）：推送版本号 tag（如 `3.4.0`）时触发，且 tag 必须与 `app/build.gradle.kts` 中的 `versionName` 一致。构建 Release APK 并创建 **draft** GitHub Release，产物为 `rikkahub-<版本>-arm64-v8a.apk` 和 `mapping-<版本>.zip`。
+- **Daily Build**（`daily-build.yml`）：每天 UTC 09:00、18:00（北京时间 17:00、次日 02:00）自动触发，也支持 `workflow_dispatch` 手动触发。过去 24 小时没有新提交时跳过；否则构建并更新 `nightly` Prerelease，包含 APK 与 `mapping.txt`。
+
+两个工作流都需要在仓库 Secrets 中配置：
+
+- `KEY_BASE64`：base64 编码的签名 keystore，解码到 `app/app.key`
+- `SIGNING_CONFIG`：完整的 `local.properties` 签名配置内容
+
+## 项目结构
+
+- `app`：Android 应用 UI、ViewModel 与核心聊天逻辑
+- `ai`：AI 供应商 SDK 抽象和具体实现
+- `search`：搜索供应商 SDK
+- `speech`：TTS 与 ASR 实现
+- `document`：文档解析（PDF、DOCX、PPTX、EPUB）
+- `web`：内嵌 Web 服务模块与 `web-ui` React 前端
+- `workspace`：基于 proot 的沙箱工作区与 SSH 环境
+- `terminal`：终端模拟器核心
+- `mediagen`：图片与视频生成供应商接入
+- `oauth`：OAuth 工具与本地回调服务
+- `material3`、`ui`、`common`：共享 UI 组件与通用工具
+
+## 技术栈
+
+- [Kotlin](https://kotlinlang.org/)（开发语言）
+- [Koin](https://insert-koin.io/)（依赖注入）
+- [Jetpack Compose](https://developer.android.com/jetpack/compose)（UI 框架）
+- [Material 3 Expressive](https://m3.material.io/)（UI 设计）
+- [Navigation 3](https://developer.android.com/guide/navigation/navigation-3)（导航）
+- [DataStore](https://developer.android.com/topic/libraries/architecture/datastore)（偏好数据存储）
+- [Room](https://developer.android.com/training/data-storage/room)（数据库）
+- [Coil](https://coil-kt.github.io/coil/)（图片加载）
+- [OkHttp](https://square.github.io/okhttp/)（HTTP 客户端）
+- [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization)（JSON 序列化）
+
+## 致谢与许可证
+
+本项目基于 [RikkaHub](https://github.com/rikkahub/rikkahub)（作者 re-ovo 及贡献者）。
+
+本项目采用 [GNU Affero General Public License v3.0](LICENSE)（AGPL-3.0）许可证开源。
