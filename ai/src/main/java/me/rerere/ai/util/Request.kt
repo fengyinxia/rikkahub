@@ -34,22 +34,8 @@ fun ProviderSetting.mergeCustomHeaders(headers: List<CustomHeader> = emptyList()
     return (providerHeaders + headers).toHeaders()
 }
 
-fun Request.Builder.configureReferHeaders(url: String): Request.Builder {
-    val httpUrl = url.toHttpUrl()
-    return when (httpUrl.host) {
-        "aihubmix.com" -> {
-            addHeader("APP-Code", "DKHA9468")
-        }
-
-        "openrouter.ai" -> {
-            this
-                .addHeader("X-Title", "RikkaHub")
-                .addHeader("HTTP-Referer", "https://rikka-ai.com")
-        }
-
-        else -> this
-    }
-}
+@Suppress("UNUSED_PARAMETER")
+fun Request.Builder.configureReferHeaders(url: String): Request.Builder = this
 
 fun Request.Builder.configureSessionHeaders(url: String, sessionId: String?): Request.Builder = apply {
     if (sessionId != null) {

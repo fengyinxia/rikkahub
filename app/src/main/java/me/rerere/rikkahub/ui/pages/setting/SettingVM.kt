@@ -25,9 +25,7 @@ class SettingVM(
                 ?: Settings(init = true, providers = emptyList()),
         )
 
-    val launchCount: StateFlow<Int> = settingsStore.launchCountFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, 0)
-
+    // 设置还没加载时先给空占位，避免闪一下默认设置
     fun updateSettings(fn: (Settings) -> Settings) {
         viewModelScope.launch {
             settingsStore.update(fn)
