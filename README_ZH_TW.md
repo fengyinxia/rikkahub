@@ -4,7 +4,7 @@
 
 基於 Jetpack Compose 與 Material 3 Expressive 的原生 Android LLM 聊天客戶端，支援多種 AI 供應商。
 
-[English](README.md) | 繁體中文 | [简体中文](README_ZH_CN.md)
+[English](README_EN.md) | 繁體中文 | [简体中文](README.md)
 </div>
 
 <div align="center">
