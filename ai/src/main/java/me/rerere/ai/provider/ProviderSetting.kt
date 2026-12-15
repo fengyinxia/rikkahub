@@ -13,15 +13,20 @@ data class OAuthCredential(
     val refreshToken: String? = null,
     // access token 过期时间（毫秒时间戳），0 表示未知
     val expiresAt: Long = 0L,
-    // 厂商侧的账号/工作区 ID，ChatGPT 请求需要带上
+    // 厂商侧的账号/工作区 ID，ChatGPT、WorkBuddy 请求需要带上
     val accountId: String? = null,
     // 以下仅用于界面展示
     val email: String? = null,
     val plan: String? = null,
+    // WorkBuddy 等按域名区分租户的提供商需要
+    val domain: String? = null,
+    // 企业（团队）账号的 ID，WorkBuddy 请求以 X-Enterprise-Id / X-Tenant-Id 带上
+    val enterpriseId: String? = null,
 ) {
     override fun toString(): String =
         "OAuthCredential(accessToken=${accessToken.masked()}, refreshToken=${refreshToken?.masked()}, " +
-            "expiresAt=$expiresAt, accountId=$accountId, email=$email, plan=$plan)"
+            "expiresAt=$expiresAt, accountId=$accountId, email=$email, plan=$plan, " +
+            "domain=$domain, enterpriseId=$enterpriseId)"
 
     private fun String.masked(): String = if (length <= 8) "***" else "${take(4)}***${takeLast(4)}"
 }
@@ -45,7 +50,10 @@ val ProviderSetting.supportsBuiltInSearch: Boolean
         is ProviderSetting.OpenAI -> useResponseApi
         is ProviderSetting.Google -> true
         is ProviderSetting.Claude -> true
-        is ProviderSetting.Account -> true
+        is ProviderSetting.ChatGPT, is ProviderSetting.Grok -> true
+        // CLI 的生成接口只接受客户端执行的工具
+        is ProviderSetting.CommandCode -> false
+        is ProviderSetting.WorkBuddyAI -> false
     }
 
 @Serializable
@@ -289,6 +297,84 @@ sealed class ProviderSetting {
         override val id: Uuid = Uuid.random(),
         override val enabled: Boolean = true,
         override val name: String = "Grok",
+        override val models: List<Model> = emptyList(),
+        override val customHeaders: List<CustomHeader> = emptyList(),
+        @Transient override val builtIn: Boolean = false,
+        @Transient override val description: @Composable (() -> Unit) = {},
+        @Transient override val shortDescription: @Composable (() -> Unit) = {},
+        override val credential: OAuthCredential? = null,
+    ) : Account() {
+        override fun withCredential(credential: OAuthCredential?): Account = copy(credential = credential)
+
+        override fun copyProvider(
+            id: Uuid,
+            enabled: Boolean,
+            name: String,
+            models: List<Model>,
+            customHeaders: List<CustomHeader>,
+            builtIn: Boolean,
+            description: @Composable (() -> Unit),
+            shortDescription: @Composable (() -> Unit),
+        ): ProviderSetting {
+            return this.copy(
+                id = id,
+                enabled = enabled,
+                name = name,
+                models = models,
+                customHeaders = customHeaders,
+                builtIn = builtIn,
+                description = description,
+                shortDescription = shortDescription,
+            )
+        }
+    }
+
+    /** Command Code 订阅。登录拿到的是不过期的 API Key，放在 [OAuthCredential.accessToken] 里 */
+    @Serializable
+    @SerialName("commandcode")
+    data class CommandCode(
+        override val id: Uuid = Uuid.random(),
+        override val enabled: Boolean = true,
+        override val name: String = "Command Code",
+        override val models: List<Model> = emptyList(),
+        override val customHeaders: List<CustomHeader> = emptyList(),
+        @Transient override val builtIn: Boolean = false,
+        @Transient override val description: @Composable (() -> Unit) = {},
+        @Transient override val shortDescription: @Composable (() -> Unit) = {},
+        override val credential: OAuthCredential? = null,
+    ) : Account() {
+        override fun withCredential(credential: OAuthCredential?): Account = copy(credential = credential)
+
+        override fun copyProvider(
+            id: Uuid,
+            enabled: Boolean,
+            name: String,
+            models: List<Model>,
+            customHeaders: List<CustomHeader>,
+            builtIn: Boolean,
+            description: @Composable (() -> Unit),
+            shortDescription: @Composable (() -> Unit),
+        ): ProviderSetting {
+            return this.copy(
+                id = id,
+                enabled = enabled,
+                name = name,
+                models = models,
+                customHeaders = customHeaders,
+                builtIn = builtIn,
+                description = description,
+                shortDescription = shortDescription,
+            )
+        }
+    }
+
+    /** WorkBuddy AI（国际版，workbuddy.ai）订阅账号 */
+    @Serializable
+    @SerialName("workbuddy-ai")
+    data class WorkBuddyAI(
+        override val id: Uuid = Uuid.random(),
+        override val enabled: Boolean = true,
+        override val name: String = "WorkBuddy AI",
         override val models: List<Model> = emptyList(),
         override val customHeaders: List<CustomHeader> = emptyList(),
         @Transient override val builtIn: Boolean = false,

@@ -21,6 +21,12 @@
     tools:ignore="ProtectedPermissions" />
   <uses-permission android:name="android.permission.READ_CALENDAR" />
   <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+  <!-- 工作区挂载共享存储目录需要「所有文件访问权限」 -->
+  <uses-permission
+    android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+    tools:ignore="ScopedStorage" />
+  <!-- 通知设置里直接弹出「忽略电池优化」的系统对话框 -->
+  <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
   <uses-feature
     android:name="android.hardware.camera"
@@ -147,6 +153,20 @@
       <property
         android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
         android:value="local web server for LLM chat UI" />
+    </service>
+    <!-- Phone Use：Android 11 以下不启用，系统的无障碍设置里不会出现这一项 -->
+    <service
+      android:name=".phoneuse.PhoneUseAccessibilityService"
+      android:enabled="@bool/phone_use_supported"
+      android:exported="true"
+      android:label="@string/phone_use_accessibility_label"
+      android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+      <intent-filter>
+        <action android:name="android.accessibilityservice.AccessibilityService" />
+      </intent-filter>
+      <meta-data
+        android:name="android.accessibilityservice"
+        android:resource="@xml/phone_use_accessibility" />
     </service>
 
     <provider

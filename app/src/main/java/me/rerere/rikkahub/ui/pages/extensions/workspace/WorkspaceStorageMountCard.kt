@@ -46,7 +46,6 @@ import me.rerere.hugeicons.stroke.FolderAdd
 import me.rerere.hugeicons.stroke.FolderLinks
 import me.rerere.hugeicons.stroke.FolderOpen
 import androidx.compose.ui.res.stringResource
-import me.rerere.rikkahub.BuildConfig
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.db.entity.WorkspaceEntity
 import me.rerere.rikkahub.data.model.InvalidStorageMountPathException
@@ -62,8 +61,8 @@ internal fun WorkspaceStorageMountCard(
     workspace: WorkspaceEntity?,
     onMountsChange: (List<WorkspaceStorageMount>) -> Unit,
 ) {
-    // 依赖只在 github 渠道声明的 MANAGE_EXTERNAL_STORAGE, Android 11 以下没有这个权限
-    if (BuildConfig.IS_PLAY_STORE || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+    // 依赖 MANAGE_EXTERNAL_STORAGE，Android 11 以下没有这个权限
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
     val context = LocalContext.current
     val mounts = workspace?.storageMountList().orEmpty()
     // 从系统设置授权回来时刷新

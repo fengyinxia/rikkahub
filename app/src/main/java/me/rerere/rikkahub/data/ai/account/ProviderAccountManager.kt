@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import me.rerere.ai.provider.AccountCredentialProvider
 import me.rerere.ai.provider.OAuthCredential
@@ -64,6 +65,11 @@ class ProviderAccountManager(
         callbackPath = ChatGPTAuth.CALLBACK_PATH,
         redirectHost = ChatGPTAuth.CALLBACK_HOST,
     )
+    private val commandCodeCallbackServer = OAuthLoopbackCallbackServer(
+        callbackPath = CommandCodeAuth.CALLBACK_PATH,
+        redirectHost = CommandCodeAuth.CALLBACK_HOST,
+        codeParameter = CommandCodeAuth.API_KEY_PARAMETER,
+    )
     private val loginJobs = ConcurrentHashMap<Uuid, Job>()
     private val refreshLocks = ConcurrentHashMap<Uuid, Mutex>()
 
@@ -79,6 +85,8 @@ class ProviderAccountManager(
                 val credential = when (provider) {
                     is ProviderSetting.ChatGPT -> loginChatGPT(context.applicationContext)
                     is ProviderSetting.Grok -> loginGrok(providerId, context.applicationContext)
+                    is ProviderSetting.CommandCode -> loginCommandCode(context.applicationContext)
+                    is ProviderSetting.WorkBuddyAI -> loginWorkBuddyAI(context.applicationContext)
                 }
                 persistCredential(providerId, credential)
                 setStatus(providerId, null)
@@ -116,7 +124,7 @@ class ProviderAccountManager(
     ): OAuthCredential {
         // 绝大多数请求的 token 都还有效，直接返回，不用切线程排队拿锁
         findAccount(setting.id)?.credential
-            ?.takeUnless { it.needsRefresh(rejectedAccessToken) }
+            ?.takeUnless { it.needsRefresh(setting, rejectedAccessToken) }
             ?.let { return it }
         return appScope.async(Dispatchers.IO) {
             refreshIfNeeded(setting, rejectedAccessToken)
@@ -134,7 +142,7 @@ class ProviderAccountManager(
         return lock.withLock {
             val latest = findAccount(setting.id) ?: setting
             val credential = latest.credential ?: error("${latest.name}: not signed in")
-            if (!credential.needsRefresh(rejectedAccessToken)) return@withLock credential
+            if (!credential.needsRefresh(latest, rejectedAccessToken)) return@withLock credential
 
             val refreshToken = credential.refreshToken
                 ?: error("${latest.name}: session expired, please sign in again")
@@ -149,6 +157,10 @@ class ProviderAccountManager(
                         token = oauthClient.refreshToken(GrokAuth.refreshRequest(refreshToken)),
                         previous = credential,
                     )
+
+                    // API Key 没有 refresh token，上面已经报错要求重新登录
+                    is ProviderSetting.CommandCode -> error("${latest.name}: API key was rejected")
+                    is ProviderSetting.WorkBuddyAI -> WorkBuddyAuth.refresh(client, credential)
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -236,6 +248,56 @@ class ProviderAccountManager(
         }
     }.onFailure { Log.w(TAG, "Failed to fetch Grok userinfo", it) }.getOrNull()
 
+    private suspend fun loginWorkBuddyAI(context: Context): OAuthCredential =
+        withContext(Dispatchers.IO) {
+            val start = WorkBuddyAuth.createSignIn(client)
+            withContext(Dispatchers.Main) {
+                CustomTabsOAuthAuthorizationLauncher.launch(context, start.authUrl)
+            }
+            WorkBuddyAuth.completeSignIn(client, start.state)
+        }
+
+    private suspend fun loginCommandCode(context: Context): OAuthCredential =
+        withContext(Dispatchers.IO) {
+            val state = oauthClient.generateState()
+            val session = commandCodeCallbackServer.openSession(context, state)
+            try {
+                val authorizationUrl = CommandCodeAuth.authorizationUrl(session.redirectUri, state)
+                withContext(Dispatchers.Main) {
+                    CustomTabsOAuthAuthorizationLauncher.launch(context, authorizationUrl)
+                }
+                val callback =
+                    session.awaitCallback(AUTHORIZATION_TIMEOUT) ?: error("Authorization timed out")
+                callback.error?.let { code ->
+                    error(listOfNotNull(code, callback.errorDescription).joinToString(": "))
+                }
+                val apiKey = callback.code?.trim() ?: error("No API key returned")
+                // 不信任回调里的账号字段，和 CLI 一样用 whoami 校验 Key
+                val whoami = fetchCommandCodeJson(CommandCodeAuth.WHOAMI_ENDPOINT, apiKey)
+                    ?: error("Command Code rejected the API key")
+                CommandCodeAuth.toCredential(
+                    apiKey = apiKey,
+                    whoami = whoami,
+                    subscription = fetchCommandCodeJson(CommandCodeAuth.SUBSCRIPTIONS_ENDPOINT, apiKey),
+                )
+            } finally {
+                withContext(NonCancellable) { session.close() }
+            }
+        }
+
+    // 不是 2xx 时返回 null
+    private suspend fun fetchCommandCodeJson(url: String, apiKey: String): JsonObject? {
+        val request = Request.Builder()
+            .url(url)
+            .header("Authorization", "Bearer $apiKey")
+            .header("Accept", "application/json")
+            .build()
+        return client.newCall(request).await().use { response ->
+            if (!response.isSuccessful) return@use null
+            JsonInstant.parseToJsonElement(response.body.string()).jsonObject
+        }
+    }
+
     private suspend fun persistCredential(providerId: Uuid, credential: OAuthCredential?) {
         settingsStore.update { old ->
             old.copy(
@@ -273,10 +335,15 @@ class ProviderAccountManager(
         return replaced
     }
 
-    // 刚被服务端拒绝，或者快过期了
-    private fun OAuthCredential.needsRefresh(rejectedAccessToken: String?): Boolean =
-        accessToken == rejectedAccessToken ||
-            (expiresAt > 0 && System.currentTimeMillis() >= expiresAt - TOKEN_REFRESH_LEEWAY_MS)
+    // 刚被服务端拒绝，或者快过期了；WorkBuddy 长寿命 token 按插件规则提前续期
+    private fun OAuthCredential.needsRefresh(
+        setting: ProviderSetting.Account,
+        rejectedAccessToken: String?,
+    ): Boolean {
+        if (accessToken == rejectedAccessToken) return true
+        if (setting is ProviderSetting.WorkBuddyAI && WorkBuddyAuth.shouldRefreshAhead(this)) return true
+        return expiresAt > 0 && System.currentTimeMillis() >= expiresAt - TOKEN_REFRESH_LEEWAY_MS
+    }
 
     private fun findAccount(providerId: Uuid): ProviderSetting.Account? =
         settingsStore.settingsFlow.value.providers

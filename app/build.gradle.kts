@@ -1,4 +1,6 @@
 import com.android.build.api.dsl.Packaging
+import com.android.build.api.variant.FilterConfiguration.FilterType.ABI
+import com.android.build.api.variant.VariantOutputConfiguration.OutputType.SINGLE
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import java.io.FileInputStream
@@ -9,8 +11,6 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
-    alias(libs.plugins.google.services)
-    alias(libs.plugins.firebase.crashlytics)
     alias(libs.plugins.baselineprofile)
 }
 
@@ -88,20 +88,6 @@ android {
             buildConfigField("String", "VERSION_CODE", "\"${android.defaultConfig.versionCode}\"")
         }
     }
-    // 按分发渠道区分：github 是 GitHub Release / 每日构建的 APK，play 是上架 Google Play 的 AAB
-    // 两个渠道共用同一个 applicationId，Play 版不能自更新，相关入口通过 BuildConfig.IS_PLAY_STORE 关闭
-    flavorDimensions += "distribution"
-    productFlavors {
-        create("github") {
-            dimension = "distribution"
-            isDefault = true
-            buildConfigField("boolean", "IS_PLAY_STORE", "false")
-        }
-        create("play") {
-            dimension = "distribution"
-            buildConfigField("boolean", "IS_PLAY_STORE", "true")
-        }
-    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -142,7 +128,7 @@ android {
     }
 }
 
-// 两个渠道的启动路径一样，profile 合并到 src/main 共用，不按变体各存一份
+// profile 合并到 src/main，不按变体各存一份
 baselineProfile {
     mergeIntoMain = true
 }
@@ -153,17 +139,21 @@ androidComponents {
     finalizeDsl { extension ->
         extension.buildTypes.findByName("nonMinifiedRelease")?.optimization?.enable = false
     }
+
+    onVariants(selector().withBuildType("release")) { variant ->
+        variant.outputs
+            .filter { it.outputType != SINGLE }
+            .filterNot { output ->
+                output.filters.any { it.filterType == ABI && it.identifier == "arm64-v8a" }
+            }
+            .forEach { it.enabled.set(false) }
+    }
 }
 
 composeCompiler {
     stabilityConfigurationFiles.add(
         project.layout.projectDirectory.file("compose_compiler_config.conf")
     )
-}
-
-tasks.register("buildAll") {
-    dependsOn("assembleGithubRelease", "bundlePlayRelease")
-    description = "Build GitHub APK and Play AAB"
 }
 
 ksp {
@@ -219,11 +209,6 @@ dependencies {
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.material3.adaptive.navigation3)
-
-    // Firebase
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.analytics)
-    implementation(libs.firebase.crashlytics)
 
     // DataStore
     implementation(libs.androidx.datastore.preferences)

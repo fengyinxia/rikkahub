@@ -41,7 +41,7 @@
 - 📦 工作区：基于 proot 的 Linux 智能体环境
 - 📱 Phone Use：让 AI 操控手机
 - 🎬 媒体生成（图片、视频）
-- 🔄 多种类型的供应商支持，自定义 API / URL / 模型（目前支持 OpenAI、Google、Anthropic）
+- 🔄 多种类型的供应商支持：自定义 API / URL / 模型（兼容 OpenAI、Google、Anthropic API），以及订阅账号登录（ChatGPT、Grok、Command Code、WorkBuddy AI 国际版）
 - 🖥️ Web多端访问支持
 - 🛠️ MCP 与 Skills 支持
 - 📝 Markdown 渲染（支持代码高亮、数学公式、表格、Mermaid）
@@ -74,9 +74,6 @@
 - [Navigation 3](https://developer.android.com/guide/navigation/navigation-3) (导航)
 - [Okhttp](https://square.github.io/okhttp/) (HTTP 客户端)
 - [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization) (Json序列化)
-
-> [!TIP]
-> 你需要在 `app` 文件夹下添加 `google-services.json` 文件才能构建应用。
 
 ## 💰 捐赠
 

@@ -5,15 +5,18 @@ import androidx.annotation.StringRes
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.Parameters
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.call
 import io.ktor.server.cio.CIO
 import io.ktor.server.cio.CIOApplicationEngine
 import io.ktor.server.engine.EmbeddedServer
 import io.ktor.server.engine.embeddedServer
+import io.ktor.server.request.receiveParameters
 import io.ktor.server.response.header
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
+import io.ktor.server.routing.post
 import io.ktor.server.routing.routing
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.sync.Mutex
@@ -39,11 +42,15 @@ data class OAuthCallback(
  * redirect URI 默认使用 localhost 而非 127.0.0.1：部分授权服务器前置的 WAF 会拦截请求体中
  * 带 IPv4 主机的 URL，导致动态客户端注册直接 403。预注册了 redirect URI 的客户端需按注册值
  * 传入 [redirectHost]。
+ *
+ * 回调既可以是带 query 的 GET，也可以是表单 POST；授权结果按 [codeParameter] 取值，
+ * 例如 Command Code 的登录页以表单把 API Key 放在 `apiKey` 里 POST 回来。
  */
 class OAuthLoopbackCallbackServer(
     private val port: Int = 0,
     callbackPath: String = "/oauth/callback",
     private val redirectHost: String = "localhost",
+    private val codeParameter: String = "code",
 ) {
     private class CallbackRegistration {
         val result = CompletableDeferred<OAuthCallback>()
@@ -125,7 +132,10 @@ class OAuthLoopbackCallbackServer(
         val newServer = embeddedServer(CIO, host = LOOPBACK_HOST, port = port) {
             routing {
                 get(callbackPath) {
-                    handleCallback(call)
+                    handleCallback(call, call.request.queryParameters)
+                }
+                post(callbackPath) {
+                    handleCallback(call, call.receiveParameters())
                 }
             }
         }
@@ -142,9 +152,9 @@ class OAuthLoopbackCallbackServer(
         }
     }
 
-    private suspend fun handleCallback(call: ApplicationCall) {
+    private suspend fun handleCallback(call: ApplicationCall, parameters: Parameters) {
         call.response.header(HttpHeaders.CacheControl, "no-store")
-        val state = call.request.queryParameters["state"]
+        val state = parameters["state"]
         val registration = state?.let(callbacks::get)
         if (state.isNullOrBlank() || registration == null) {
             call.respondText(
@@ -155,8 +165,8 @@ class OAuthLoopbackCallbackServer(
             return
         }
 
-        val code = call.request.queryParameters["code"]
-        val error = call.request.queryParameters["error"]
+        val code = parameters[codeParameter]
+        val error = parameters["error"]
         if (code.isNullOrBlank() && error.isNullOrBlank()) {
             call.respondText(
                 text = invalidCallbackHtml(),
@@ -170,7 +180,7 @@ class OAuthLoopbackCallbackServer(
             code = code,
             state = state,
             error = error,
-            errorDescription = call.request.queryParameters["error_description"],
+            errorDescription = parameters["error_description"],
         )
         val responseHtml = if (error == null) successHtml() else errorHtml()
         if (!registration.claimed.compareAndSet(false, true)) {

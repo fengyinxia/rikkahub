@@ -130,6 +130,22 @@ fun ProviderConfigure(
                 plan = null,
                 disclaimer = stringResource(R.string.setting_provider_page_grok_disclaimer),
             )
+
+            is ProviderSetting.CommandCode -> ProviderConfigureAccount(
+                provider = provider,
+                onEdit = onEdit,
+                serviceName = "Command Code",
+                plan = provider.credential?.plan?.let { "Command Code $it" },
+                disclaimer = stringResource(R.string.setting_provider_page_commandcode_disclaimer),
+            )
+
+            is ProviderSetting.WorkBuddyAI -> ProviderConfigureAccount(
+                provider = provider,
+                onEdit = onEdit,
+                serviceName = "WorkBuddy AI",
+                plan = provider.credential?.enterpriseId?.let { "WorkBuddy AI Enterprise" },
+                disclaimer = stringResource(R.string.setting_provider_page_workbuddy_disclaimer),
+            )
         }
     }
 }

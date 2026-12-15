@@ -83,6 +83,16 @@ data class ServerToolMetadata(
 ) : PartMetadata
 
 /**
+ * WorkBuddy 推理签名的元数据：服务端在 delta 的 `extra_fields` 里下发，下一轮回传时放在
+ * assistant 消息的 `extra_fields` 字段里。按轮保存，挂在回复的 part 上随会话持久化。
+ */
+@Serializable
+data class WorkBuddyReasoningMetadata(
+    @SerialName("workbuddy_extra_fields")
+    val extraFields: JsonObject? = null,
+) : PartMetadata
+
+/**
  * OpenRouter Chat Completions 的结构化 reasoning_details，工具调用续轮时需要原样回传。
  */
 @Serializable

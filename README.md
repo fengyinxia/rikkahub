@@ -40,7 +40,7 @@ Click to join our Discord server 👉 [【RikkaHub】](https://discord.gg/9weBqx
 - 📦 Workspace: a proot-based Linux agent environment
 - 📱 Phone Use: let the AI operate your phone
 - 🎬 Media generation (image and video)
-- 🔄 Multiple AI Provider Support: custom API / URL / models (all OpenAI, Google, Anthropic compatible api)
+- 🔄 Multiple AI Provider Support: custom API / URL / models (OpenAI, Google, Anthropic compatible APIs) and subscription accounts (ChatGPT, Grok, Command Code, WorkBuddy AI)
 - 🖥️ Web access for multi-platform use
 - 🛠️ MCP and Skills support
 - 📝 Markdown Rendering (with code highlighting, Latex formulas, tables, Mermaid)
@@ -73,9 +73,6 @@ Technology stack documentation:
 - [Navigation 3](https://developer.android.com/guide/navigation/navigation-3) (Navigation)
 - [Okhttp](https://square.github.io/okhttp/) (HTTP client)
 - [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization) (JSON serialization)
-
-> [!TIP]
-> You need a `google-services.json` file at `app` folder to build the app.
 
 ## 💰 Donate
 

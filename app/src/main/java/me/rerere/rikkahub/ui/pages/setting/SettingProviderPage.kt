@@ -582,6 +582,8 @@ private fun AddButton(onAdd: (ProviderSetting) -> Unit) {
             ProviderSetting.Claude(),
             ProviderSetting.ChatGPT(),
             ProviderSetting.Grok(),
+            ProviderSetting.CommandCode(),
+            ProviderSetting.WorkBuddyAI(),
         )
     }
 
@@ -656,6 +658,8 @@ private fun ProviderSetting.typeName(): String = when (this) {
     is ProviderSetting.Claude -> "Claude"
     is ProviderSetting.ChatGPT -> stringResource(R.string.setting_provider_page_type_subscription, "ChatGPT")
     is ProviderSetting.Grok -> stringResource(R.string.setting_provider_page_type_subscription, "Grok")
+    is ProviderSetting.CommandCode -> stringResource(R.string.setting_provider_page_type_subscription, "Command Code")
+    is ProviderSetting.WorkBuddyAI -> stringResource(R.string.setting_provider_page_type_subscription, "WorkBuddy AI")
 }
 
 @Composable
@@ -715,11 +719,6 @@ private fun ProviderItem(
                                 provider.models.size
                             )
                         )
-                    }
-                    if (provider.name == "AiHubMix") {
-                        Tag(type = TagType.INFO) {
-                            Text("10% 优惠")
-                        }
                     }
                 }
             }

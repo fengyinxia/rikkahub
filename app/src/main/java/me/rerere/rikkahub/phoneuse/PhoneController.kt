@@ -6,7 +6,6 @@ import android.os.Build
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import me.rerere.rikkahub.BuildConfig
 import me.rerere.rikkahub.data.datastore.Settings
 
 /** 屏幕上一个可以操作或带文字的元素，[index] 在下一次 [PhoneController.captureScreen] 之前有效，坐标是屏幕像素 */
@@ -100,9 +99,9 @@ fun isPhoneUseCheckedInSystem(context: Context): Boolean {
 /** 无障碍服务连接后把自己登记在这里，工具和设置页从这里拿 */
 class PhoneUseManager {
     companion object {
-        /** Play 版没有无障碍服务；截图和回车键是 Android 11 才有的接口，更低的版本不提供 */
+        /** 截图和回车键是 Android 11 才有的接口，更低的版本不提供 */
         val isSupported: Boolean
-            get() = !BuildConfig.IS_PLAY_STORE && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+            get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
     }
 
     private val _controller = MutableStateFlow<PhoneController?>(null)

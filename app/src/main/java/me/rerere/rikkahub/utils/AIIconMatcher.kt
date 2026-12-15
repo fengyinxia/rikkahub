@@ -42,6 +42,7 @@ fun computeAIIconByName(name: String): String? {
         PATTERN_302.containsMatchIn(lowerName) -> "302ai.svg"
         PATTERN_STEP.containsMatchIn(lowerName) -> "stepfun-color.svg"
         PATTERN_INTERN.containsMatchIn(lowerName) -> "internlm-color.svg"
+        PATTERN_COMMAND_CODE.containsMatchIn(lowerName) -> "commandcode.svg"
         PATTERN_COHERE.containsMatchIn(lowerName) -> "cohere-color.svg"
         PATTERN_TAVERN.containsMatchIn(lowerName) -> "tavern.png"
         PATTERN_CEREBRAS.containsMatchIn(lowerName) -> "cerebras-color.svg"
@@ -109,6 +110,7 @@ private val PATTERN_MOONSHOT = Regex("moonshot|月之暗面")
 private val PATTERN_302 = Regex("302")
 private val PATTERN_STEP = Regex("step|阶跃")
 private val PATTERN_INTERN = Regex("intern|书生")
+private val PATTERN_COMMAND_CODE = Regex("command.?code")
 private val PATTERN_COHERE = Regex("cohere|command-.+")
 private val PATTERN_TAVERN = Regex("tavern")
 private val PATTERN_CEREBRAS = Regex("cerebras")
