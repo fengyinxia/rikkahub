@@ -949,7 +949,6 @@
   <string name="setting_provider_page_save_success">บันทึกสำเร็จ</string>
   <string name="setting_provider_page_scan_qr_code">สแกน QR Code</string>
   <string name="setting_provider_page_search_providers">ค้นหาผู้ให้บริการ</string>
-  <string name="setting_provider_page_recommend">ผู้ให้บริการที่แนะนำ</string>
   <string name="setting_provider_page_select_all">เลือกทั้งหมด (%1$d)</string>
   <string name="setting_provider_page_select_from_gallery">เลือกจากแกลเลอรี</string>
   <string name="setting_provider_page_service_account_email">อีเมลบัญชีบริการ</string>
