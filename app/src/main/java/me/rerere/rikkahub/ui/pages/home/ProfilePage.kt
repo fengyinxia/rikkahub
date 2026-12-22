@@ -44,7 +44,6 @@ import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.ChartColumn
-import me.rerere.hugeicons.stroke.Image02
 import me.rerere.hugeicons.stroke.ImageToVideo
 import me.rerere.hugeicons.stroke.InLove
 import me.rerere.hugeicons.stroke.LanguageCircle
@@ -146,9 +145,6 @@ fun ProfilePage(vm: ProfileVM = koinViewModel()) {
             CardGroup(title = { Text(stringResource(R.string.profile_page_tools)) }) {
                 entry(HugeIcons.ImageToVideo, labelRes = R.string.media_creation_title) {
                     navController.navigate(Screen.MediaCreationSessions)
-                }
-                entry(HugeIcons.Image02, labelRes = R.string.chat_page_menu_image_generation) {
-                    navController.navigate(Screen.ImageGen)
                 }
                 entry(HugeIcons.LanguageCircle, labelRes = R.string.chat_page_menu_ai_translator) {
                     navController.navigate(Screen.Translator)
