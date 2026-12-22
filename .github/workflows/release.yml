@@ -1,10 +1,12 @@
 name: Release
 
 on:
-  # 推送版本号 tag（如 3.4.0，不带 v）时触发；nightly 等非版本号 tag 不会匹配
+  # 推送数字开头的版本 tag（如 3.4.1-fy.1）时触发；nightly 等非数字开头 tag 不会匹配
   push:
     tags:
-      - '[0-9]+.[0-9]+.[0-9]+'
+      - '[0-9]*'
+  # 支持在 Actions 页面手动触发（同时确保 GitHub 能立即注册本工作流）；手动触发时按 versionName 建 tag
+  workflow_dispatch:
 
 jobs:
   release:
@@ -15,12 +17,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # tag 必须和 versionName 一致，避免打错 tag 发出版本号对不上的包
+      # tag 必须和 versionName 一致，且版本号格式合法（如 3.4.1-fy.1），避免打错 tag 或误发 nightly
       - name: Check version
         id: version
         run: |
-          TAG="${GITHUB_REF_NAME}"
           VERSION_NAME=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="$VERSION_NAME"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          if ! [[ "$VERSION_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+-[a-zA-Z0-9.]+$ ]]; then
+            echo "::error::versionName ($VERSION_NAME) 格式不合法，需形如 3.4.1-fy.1"
+            exit 1
+          fi
           if [ "$TAG" != "$VERSION_NAME" ]; then
             echo "::error::tag ($TAG) 与 versionName ($VERSION_NAME) 不一致"
             exit 1
@@ -62,6 +72,12 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
           key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+
+      - name: Run unit tests
+        run: |
+          chmod +x gradlew
+          ./gradlew :ai:testDebugUnitTest
+          ./gradlew :app:testDebugUnitTest --tests '*SettingsFieldsTest' --tests '*ConversationPreviewTest'
 
       - name: Prepare build files
         run: |

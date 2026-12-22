@@ -26,8 +26,9 @@ android {
         applicationId = "me.rerere.rikkahub"
         minSdk = 26
         targetSdk = 37
-        versionCode = 203
-        versionName = "3.4.1"
+        // fork 版本规则：versionName = "<上游版本>-fy.<序号>"；versionCode 只增不减，同步上游时取 max(上游 versionCode, 本地上一版 versionCode) + 1
+        versionCode = 204
+        versionName = "3.4.1-fy.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

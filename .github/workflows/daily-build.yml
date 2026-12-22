@@ -79,6 +79,12 @@ jobs:
             ~/.gradle/wrapper
           key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
 
+      - name: Run unit tests
+        run: |
+          chmod +x gradlew
+          ./gradlew :ai:testDebugUnitTest
+          ./gradlew :app:testDebugUnitTest --tests '*SettingsFieldsTest' --tests '*ConversationPreviewTest'
+
       - name: Prepare build files
         run: |
           # 解码base64编码的keystore文件
