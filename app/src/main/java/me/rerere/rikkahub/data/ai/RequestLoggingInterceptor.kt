@@ -64,7 +64,7 @@ class RequestLoggingInterceptor : Interceptor {
 
     private fun okhttp3.Headers.toMap(): Map<String, String> {
         return names().associateWith { name ->
-            if (name.equals("Proxy-Authorization", ignoreCase = true)) {
+            if (name.equals("Proxy-Authorization", ignoreCase = true) || name.equals("X-API-Key", ignoreCase = true)) {
                 "██"
             } else {
                 get(name) ?: ""

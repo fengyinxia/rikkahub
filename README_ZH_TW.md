@@ -13,7 +13,7 @@
 
 ## 專案簡介
 
-RikkaHub 是一個原生 Android 聊天客戶端，可以在一個應用裡切換不同的 AI 供應商，支援 OpenAI / Google / Anthropic 相容 API 以及官方訂閱帳號登入，並整合了智慧體工具、工作區、Web 存取、媒體生成等功能。
+RikkaHub 是一個原生 Android 聊天客戶端，可以在一個應用裡切換不同的 AI 供應商，支援 OpenAI / Google / Anthropic 相容 API 以及官方訂閱帳號登入，並整合了智慧體工具、工作區、媒體生成等功能。
 
 本倉庫基於 [RikkaHub](https://github.com/rikkahub/rikkahub) 修改，新增了訂閱帳號供應商並精簡了發佈建置設定：
 
@@ -29,7 +29,6 @@ RikkaHub 是一個原生 Android 聊天客戶端，可以在一個應用裡切�
 - 📦 工作區：基於 proot 的 Linux 智慧體環境
 - 🎬 媒體生成（圖片、影片）
 - 🔄 多種 AI 供應商：自定義 API / URL / 模型（相容 OpenAI、Google、Anthropic），以及訂閱帳號登入（ChatGPT、Grok、Command Code、WorkBuddy AI）
-- 🖥️ Web 多端存取支援
 - 🛠️ MCP 與 Skills 支援
 - 📝 Markdown 渲染（程式碼高亮、數學公式、表格、Mermaid）
 - 🔍 搜尋功能（Exa、Tavily、Zhipu、LinkUp、Brave、Perplexity 等）
@@ -60,7 +59,6 @@ RikkaHub 是一個原生 Android 聊天客戶端，可以在一個應用裡切�
 環境需求：
 
 - Android Studio，或 JDK 17+ 與 Android SDK
-- 建置 `web-ui` 需要 Node.js 22 與 pnpm 11
 
 常用 Gradle 指令：
 
@@ -75,7 +73,6 @@ RikkaHub 是一個原生 Android 聊天客戶端，可以在一個應用裡切�
 說明：
 
 - 建置不再需要 `google-services.json`。
-- `web-ui` 由 `web` 模組的 pre-build 任務自動建置；全新檢出的倉庫需先在 `web-ui/` 目錄執行 `pnpm install --frozen-lockfile`。
 - Release 簽名從專案根目錄未追蹤的 `local.properties` 讀取 `storeFile`、`storePassword`、`keyAlias`、`keyPassword`。
 
 ## 自動打包工作流
@@ -97,7 +94,6 @@ RikkaHub 是一個原生 Android 聊天客戶端，可以在一個應用裡切�
 - `search`：搜尋供應商 SDK
 - `speech`：TTS 與 ASR 實作
 - `document`：文件解析（PDF、DOCX、PPTX、EPUB）
-- `web`：內嵌 Web 服務模組與 `web-ui` React 前端
 - `workspace`：基於 proot 的沙箱工作區與 SSH 環境
 - `terminal`：終端模擬器核心
 - `mediagen`：圖片與影片生成供應商接入

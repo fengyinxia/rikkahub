@@ -66,7 +66,7 @@ fun LocalNetworkPermissionCard(
 }
 
 /**
- * 提示用户授予通知权限的卡片, 没有通知权限时前台服务（生成、Web 服务器等）的通知不会显示
+ * 提示用户授予通知权限的卡片, 没有通知权限时前台服务（如聊天生成）的通知不会显示
  *
  * 是否显示由调用方根据 [permissionState] 决定, 在 LazyColumn 里按条件添加 item, 避免留下空白间距
  */

@@ -70,6 +70,7 @@ interface SearchService<T : SearchServiceOptions> {
                 is SearchServiceOptions.GrokOptions -> GrokSearchService
                 is SearchServiceOptions.TinyfishOptions -> TinyfishSearchService
                 is SearchServiceOptions.SerperOptions -> SerperSearchService
+                is SearchServiceOptions.KeenableOptions -> KeenableSearchService
                 is SearchServiceOptions.DeepSeekOptions -> DeepSeekSearchService
                 is SearchServiceOptions.KimiOptions -> KimiSearchService
                 is SearchServiceOptions.CustomJsOptions -> CustomJsSearchService
@@ -177,6 +178,7 @@ sealed class SearchServiceOptions {
             GrokOptions::class to "Grok",
             TinyfishOptions::class to "Tinyfish",
             SerperOptions::class to "Serper",
+            KeenableOptions::class to "Keenable",
             DeepSeekOptions::class to "DeepSeek",
             KimiOptions::class to "Kimi",
             CustomJsOptions::class to "Custom JS",
@@ -202,6 +204,7 @@ sealed class SearchServiceOptions {
             GrokOptions::class to { GrokOptions() },
             TinyfishOptions::class to { TinyfishOptions() },
             SerperOptions::class to { SerperOptions() },
+            KeenableOptions::class to { KeenableOptions() },
             DeepSeekOptions::class to { DeepSeekOptions() },
             KimiOptions::class to { KimiOptions() },
             CustomJsOptions::class to { CustomJsOptions() },
@@ -346,6 +349,13 @@ sealed class SearchServiceOptions {
     @Serializable
     @SerialName("serper")
     data class SerperOptions(
+        override val id: Uuid = Uuid.random(),
+        val apiKey: String = "",
+    ) : SearchServiceOptions()
+
+    @Serializable
+    @SerialName("keenable")
+    data class KeenableOptions(
         override val id: Uuid = Uuid.random(),
         val apiKey: String = "",
     ) : SearchServiceOptions()

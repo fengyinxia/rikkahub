@@ -13,7 +13,7 @@ A native Android LLM chat client with multi-provider support, built with Jetpack
 
 ## Overview
 
-RikkaHub is a native Android chat client for switching between AI providers in one app. It supports OpenAI / Google / Anthropic compatible APIs as well as official subscription accounts, and bundles agent tools, workspaces, web access, media generation and more.
+RikkaHub is a native Android chat client for switching between AI providers in one app. It supports OpenAI / Google / Anthropic compatible APIs as well as official subscription accounts, and bundles agent tools, workspaces, media generation and more.
 
 This repository is based on [RikkaHub](https://github.com/rikkahub/rikkahub) with additional subscription providers and a simplified release setup:
 
@@ -29,7 +29,6 @@ This repository is based on [RikkaHub](https://github.com/rikkahub/rikkahub) wit
 - 📦 Workspace: a proot-based Linux agent environment
 - 🎬 Media generation (image and video)
 - 🔄 Multiple AI providers: custom API / URL / models (OpenAI, Google, Anthropic compatible) and subscription accounts (ChatGPT, Grok, Command Code, WorkBuddy AI)
-- 🖥️ Web access for multi-platform use
 - 🛠️ MCP and Skills support
 - 📝 Markdown rendering (code highlighting, LaTeX formulas, tables, Mermaid)
 - 🔍 Search capabilities (Exa, Tavily, Zhipu, LinkUp, Brave, Perplexity, etc.)
@@ -60,7 +59,6 @@ Notes:
 Requirements:
 
 - Android Studio, or JDK 17+ with the Android SDK
-- Node.js 22 and pnpm 11 for building `web-ui`
 
 Common Gradle commands:
 
@@ -75,7 +73,6 @@ Common Gradle commands:
 Notes:
 
 - `google-services.json` is not required.
-- `web-ui` is built automatically by the `web` module's pre-build task. Run `pnpm install --frozen-lockfile` inside `web-ui/` first on a fresh clone.
 - Release signing reads `storeFile`, `storePassword`, `keyAlias` and `keyPassword` from the untracked `local.properties` file in the project root.
 
 ## CI / Release Workflows
@@ -97,7 +94,6 @@ Both workflows require repository secrets:
 - `search`: search provider SDK
 - `speech`: TTS and ASR implementations
 - `document`: document parsing (PDF, DOCX, PPTX, EPUB)
-- `web`: embedded web server module + `web-ui` React frontend
 - `workspace`: proot-based sandboxed workspace and SSH environment
 - `terminal`: terminal emulator core
 - `mediagen`: image and video generation provider integrations

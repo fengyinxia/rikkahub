@@ -84,8 +84,6 @@ import me.rerere.rikkahub.data.model.withoutConversationFields
 import me.rerere.rikkahub.data.model.withoutUnresumableToolCalls
 import me.rerere.rikkahub.data.repository.ConversationRepository
 import me.rerere.rikkahub.data.repository.FolderRepository
-import me.rerere.rikkahub.web.BadRequestException
-import me.rerere.rikkahub.web.NotFoundException
 import java.net.ConnectException
 import java.net.NoRouteToHostException
 import java.net.SocketTimeoutException
@@ -97,6 +95,9 @@ import kotlin.time.TimeSource
 import kotlin.uuid.Uuid
 
 private const val TAG = "ChatService"
+
+internal open class ChatOperationException(message: String) : RuntimeException(message)
+private class ChatItemNotFoundException(message: String) : ChatOperationException(message)
 
 // 一轮回复里连续调用工具可以跑很久，每隔这么久把已经执行完的步骤落一次库
 private val TurnCheckpointInterval = 30.seconds
@@ -250,7 +251,7 @@ class ChatService(
         }
     }
 
-    // 保留 UI/Web 的入口，生命周期和状态查询统一交给 SessionManager。
+    // 保留 UI 的入口，生命周期和状态查询统一交给 SessionManager。
     fun addConversationReference(conversationId: Uuid) {
         sessionManager.acquire(conversationId)
     }
@@ -261,11 +262,6 @@ class ChatService(
 
     fun getConversationFlow(conversationId: Uuid): StateFlow<Conversation> =
         sessionManager.getConversationFlow(conversationId)
-
-    /** 会话的最新内容：已加载的以内存为准，否则读数据库 */
-    suspend fun getConversation(conversationId: Uuid): Conversation? =
-        sessionManager.get(conversationId)?.takeIf { it.isInitialized }?.state?.value
-            ?: conversationRepo.getConversationById(conversationId)
 
     fun getGenerationJobStateFlow(conversationId: Uuid): Flow<Job?> =
         sessionManager.getGenerationJobStateFlow(conversationId)
@@ -334,7 +330,7 @@ class ChatService(
         )
     }
 
-    /** 持有会话引用并确保已加载后执行 [block]；[createIfMissing] 为 false 时数据库里没有就抛 NotFoundException */
+    /** 持有会话引用并确保已加载后执行 [block]；[createIfMissing] 为 false 时数据库里没有就抛 ChatItemNotFoundException */
     private suspend fun <T> withLoadedSession(
         conversationId: Uuid,
         createIfMissing: Boolean = true,
@@ -344,7 +340,7 @@ class ChatService(
         session.initialize(
             load = { loadConversation(conversationId) },
             create = {
-                if (!createIfMissing) throw NotFoundException("Conversation not found")
+                if (!createIfMissing) throw ChatItemNotFoundException("Conversation not found")
                 newConversation(conversationId, newConversationAssistantId)
             },
         )
@@ -579,7 +575,7 @@ class ChatService(
                 // 通知来自已经开始过的会话；会话刚被删除时不能重新创建
                 session.initialize(
                     load = { loadConversation(conversationId) },
-                    create = { throw NotFoundException("Conversation not found") },
+                    create = { throw ChatItemNotFoundException("Conversation not found") },
                 )
                 // 加载前不知道是否在等审批；审批后执行完工具，这一轮会自己取走通知
                 if (session.state.value.isAwaitingToolApproval) return@launchGenerationJob
@@ -590,7 +586,7 @@ class ChatService(
                 session.flush()
                 runTurn(session)
                 _generationDoneFlow.emit(conversationId)
-            } catch (e: NotFoundException) {
+            } catch (e: ChatItemNotFoundException) {
                 Log.w(TAG, "sendQueuedNotices: conversation $conversationId not found, dropping notices")
                 session.inbox.takeNotices()
             } catch (e: Exception) {
@@ -1508,7 +1504,7 @@ class ChatService(
         val source = withLoadedSession(conversationId) { it.state.value }
         val existingTitles = conversationRepo.getTitlesOfAssistant(source.assistantId)
         val fork = source.fork(messageId, existingTitles, copyFile = ::copyChatFile)
-            ?: throw NotFoundException("Message not found")
+            ?: throw ChatItemNotFoundException("Message not found")
         // 新会话直接落库，打开时再从数据库加载
         val forkConversation = conversationStore.prepareWrite()(fork)
         conversationRepo.insertConversation(forkConversation)
@@ -1526,9 +1522,9 @@ class ChatService(
     ) {
         mutate(conversationId) { conversation ->
             val targetNode = conversation.messageNodes.firstOrNull { it.id == nodeId }
-                ?: throw NotFoundException("Message node not found")
+                ?: throw ChatItemNotFoundException("Message node not found")
             if (selectIndex !in targetNode.messages.indices) {
-                throw BadRequestException("Invalid selectIndex")
+                throw ChatOperationException("Invalid selectIndex")
             }
             if (targetNode.selectIndex == selectIndex) return@mutate conversation
             conversation.selectBranch(nodeId, selectIndex)
@@ -1543,20 +1539,11 @@ class ChatService(
 
     suspend fun deleteMessage(
         conversationId: Uuid,
-        messageId: Uuid,
-        failIfMissing: Boolean = true,
-    ) {
-        mutate(conversationId) { conversation ->
-            conversation.deleteMessage(messageId)
-                ?: if (failIfMissing) throw NotFoundException("Message not found") else conversation
-        }
-    }
-
-    suspend fun deleteMessage(
-        conversationId: Uuid,
         message: UIMessage,
     ) {
-        deleteMessage(conversationId, message.id, failIfMissing = false)
+        mutate(conversationId) { conversation ->
+            conversation.deleteMessage(message.id) ?: conversation
+        }
     }
 
     // 不清理会话缓存

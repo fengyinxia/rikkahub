@@ -127,13 +127,11 @@ interface ConversationDAO {
     suspend fun updateChatSuggestions(id: String, chatSuggestions: String)
 
     @Query(
-        "UPDATE conversationentity SET config = :config, mode_injection_ids = :modeInjectionIds, lorebook_ids = :lorebookIds, workspace_cwd = :workspaceCwd WHERE id = :id"
+        "UPDATE conversationentity SET config = :config, workspace_cwd = :workspaceCwd WHERE id = :id"
     )
     suspend fun updateConfig(
         id: String,
         config: String,
-        modeInjectionIds: String,
-        lorebookIds: String,
         workspaceCwd: String,
     )
 

@@ -165,16 +165,7 @@ class SettingsStore internal constructor(
         val ASR_PROVIDERS = stringPreferencesKey("asr_providers")
         val SELECTED_ASR_PROVIDER = stringPreferencesKey("selected_asr_provider")
 
-        // Web Server
-        val WEB_SERVER_ENABLED = booleanPreferencesKey("web_server_enabled")
-        val WEB_SERVER_PORT = intPreferencesKey("web_server_port")
-        val WEB_SERVER_JWT_ENABLED = booleanPreferencesKey("web_server_jwt_enabled")
-        val WEB_SERVER_ACCESS_PASSWORD = stringPreferencesKey("web_server_access_password")
-        val WEB_SERVER_LOCALHOST_ONLY = booleanPreferencesKey("web_server_localhost_only")
-
-        // 提示词注入
-        val MODE_INJECTIONS = stringPreferencesKey("mode_injections")
-        val LOREBOOKS = stringPreferencesKey("lorebooks")
+        // 快捷消息
         val QUICK_MESSAGES = stringPreferencesKey("quick_messages")
 
         // 备份提醒
@@ -345,20 +336,5 @@ class SettingsStore internal constructor(
 
     suspend fun updateAssistantMcpServers(assistantId: Uuid, mcpServers: Set<Uuid>) {
         updateAssistant(assistantId) { it.copy(mcpServers = mcpServers) }
-    }
-
-    suspend fun updateAssistantInjections(
-        assistantId: Uuid,
-        modeInjectionIds: Set<Uuid>,
-        lorebookIds: Set<Uuid>,
-        quickMessageIds: Set<Uuid> = emptySet(),
-    ) {
-        updateAssistant(assistantId) {
-            it.copy(
-                modeInjectionIds = modeInjectionIds,
-                lorebookIds = lorebookIds,
-                quickMessageIds = quickMessageIds,
-            )
-        }
     }
 }

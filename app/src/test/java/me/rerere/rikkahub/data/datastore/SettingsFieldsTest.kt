@@ -10,8 +10,6 @@ import me.rerere.asr.ASRProviderSetting
 import me.rerere.mediagen.provider.MediaGenerationProviderSetting
 import me.rerere.rikkahub.data.ai.mcp.McpServerConfig
 import me.rerere.rikkahub.data.model.Assistant
-import me.rerere.rikkahub.data.model.Lorebook
-import me.rerere.rikkahub.data.model.PromptInjection
 import me.rerere.rikkahub.data.model.QuickMessage
 import me.rerere.rikkahub.data.model.Tag
 import me.rerere.rikkahub.data.sync.s3.S3Config
@@ -54,7 +52,6 @@ class SettingsFieldsTest {
 
         assertEquals(STORED_KEYS, stored.keys)
         assertEquals(false, stored["dynamic_color"])
-        assertEquals(9090, stored["web_server_port"])
         assertEquals(1.5f, stored["default_tts_playback_speed"])
         assertEquals(0.9f, stored["auto_compress_threshold"])
         assertEquals("title", stored["title_prompt"])
@@ -71,13 +68,11 @@ class SettingsFieldsTest {
         assertEquals(DEFAULT_AUTO_MODEL_ID, settings.chatModelId)
         assertEquals(DEFAULT_AUTO_MODEL_ID, settings.fastModelId)
         assertEquals(DEFAULT_AUTO_MODEL_ID, settings.translateModeId)
-        assertEquals(DEFAULT_MODE_INJECTIONS, settings.modeInjections)
         assertEquals(DEFAULT_ASSISTANT_ID, settings.assistantId)
         assertEquals(DEFAULT_SYSTEM_TTS_ID, settings.selectedTTSProviderId)
         assertEquals(null, settings.selectedASRProviderId)
         assertEquals(null, settings.memoryModelId)
         assertEquals(true, settings.dynamicColor)
-        assertEquals(8080, settings.webServerPort)
     }
 
     @Test
@@ -158,14 +153,7 @@ private val SAMPLE = Settings(
     defaultTTSPlaybackSpeed = 1.5f,
     asrProviders = listOf(ASRProviderSetting.OpenAIRealtime(id = id(11))),
     selectedASRProviderId = id(11),
-    modeInjections = listOf(PromptInjection.ModeInjection(id = id(14), name = "mode")),
-    lorebooks = listOf(Lorebook(id = id(12), name = "lorebook")),
     quickMessages = listOf(QuickMessage(id = id(13), title = "hi")),
-    webServerEnabled = true,
-    webServerPort = 9090,
-    webServerJwtEnabled = true,
-    webServerAccessPassword = "secret",
-    webServerLocalhostOnly = true,
     backupReminderConfig = BackupReminderConfig(enabled = true),
 )
 
@@ -211,13 +199,6 @@ private val STORED_KEYS = setOf(
     "default_tts_playback_speed",
     "asr_providers",
     "selected_asr_provider",
-    "web_server_enabled",
-    "web_server_port",
-    "web_server_jwt_enabled",
-    "web_server_access_password",
-    "web_server_localhost_only",
-    "mode_injections",
-    "lorebooks",
     "quick_messages",
     "backup_reminder_config",
 )

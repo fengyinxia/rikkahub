@@ -1,8 +1,10 @@
 package me.rerere.rikkahub.data.datastore
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.okio.OkioStorage
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.PreferencesSerializer
 import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -19,7 +21,9 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import me.rerere.rikkahub.data.model.Lorebook
+import me.rerere.rikkahub.data.model.QuickMessage
+import okio.FileSystem
+import okio.Path.Companion.toOkioPath
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -79,36 +83,36 @@ class SettingsStoreTest {
     @Test
     fun `resetting an oversized stored field shrinks it on disk and keeps the rest`() = runBlocking {
         val store = open().store
-        val big = Lorebook(name = "big", description = "x".repeat(200_000))
-        store.update { it.copy(lorebooks = listOf(big), titlePrompt = "kept") }
+        val big = QuickMessage(title = "big", content = "x".repeat(200_000))
+        store.update { it.copy(quickMessages = listOf(big), titlePrompt = "kept") }
         val (key, chars) = store.largeStoredFieldsFlow(minChars = 100_000).first().single()
-        assertEquals(SettingsStore.LOREBOOKS.name, key)
+        assertEquals(SettingsStore.QUICK_MESSAGES.name, key)
         assertTrue(chars >= 200_000)
 
         // 和安全模式一样：重启后的第一次写入就是清理
         val restarted = open().store
         restarted.resetStoredField(key)
 
-        assertEquals(emptyList<Lorebook>(), restarted.settingsFlow.value.lorebooks)
+        assertEquals(emptyList<QuickMessage>(), restarted.settingsFlow.value.quickMessages)
         assertEquals(emptyList<Pair<String, Int>>(), restarted.largeStoredFieldsFlow(minChars = 100_000).first())
         val reloaded = reopened()
-        assertEquals(emptyList<Lorebook>(), reloaded.lorebooks)
+        assertEquals(emptyList<QuickMessage>(), reloaded.quickMessages)
         assertEquals("kept", reloaded.titlePrompt)
     }
 
     @Test
     fun `concurrent updates are all applied`() = runBlocking {
         val store = open().store
-        store.update { it.copy(webServerPort = 0) }
+        store.update { it.copy(translateThinkingBudget = 0) }
 
         (1..8).map {
             launch(Dispatchers.Default) {
-                repeat(50) { store.update { it.copy(webServerPort = it.webServerPort + 1) } }
+                repeat(50) { store.update { it.copy(translateThinkingBudget = it.translateThinkingBudget + 1) } }
             }
         }.joinAll()
 
-        assertEquals(400, store.settingsFlow.value.webServerPort)
-        assertEquals(400, reopened().webServerPort)
+        assertEquals(400, store.settingsFlow.value.translateThinkingBudget)
+        assertEquals(400, reopened().translateThinkingBudget)
     }
 
     @Test
@@ -119,17 +123,17 @@ class SettingsStoreTest {
         val gate = CompletableDeferred<Unit>()
         opened.disk.writeGate = gate
 
-        val first = launch(start = CoroutineStart.UNDISPATCHED) { store.update { it.copy(webServerPort = 9001) } }
+        val first = launch(start = CoroutineStart.UNDISPATCHED) { store.update { it.copy(translateThinkingBudget = 9001) } }
         while (opened.disk.writes.get() == 0) delay(1)
-        val rest = (9002..9050).map { port ->
-            launch(start = CoroutineStart.UNDISPATCHED) { store.update { it.copy(webServerPort = port) } }
+        val rest = (9002..9050).map { budget ->
+            launch(start = CoroutineStart.UNDISPATCHED) { store.update { it.copy(translateThinkingBudget = budget) } }
         }
         gate.complete(Unit)
         (rest + first).joinAll()
 
         assertEquals(2, opened.disk.writes.get())
-        assertEquals(9050, store.settingsFlow.value.webServerPort)
-        assertEquals(9050, reopened().webServerPort)
+        assertEquals(9050, store.settingsFlow.value.translateThinkingBudget)
+        assertEquals(9050, reopened().translateThinkingBudget)
     }
 
     @Test
@@ -194,16 +198,6 @@ class SettingsStoreTest {
     }
 
     @Test
-    fun `first launch offers the built-in mode injection until the user removes it`() = runBlocking {
-        val store = open().store
-        assertEquals(DEFAULT_MODE_INJECTIONS, store.awaitLoaded().modeInjections)
-
-        store.update { it.copy(modeInjections = emptyList()) }
-
-        assertEquals(emptyList<Any>(), reopened().modeInjections)
-    }
-
-    @Test
     fun `a deleted built-in assistant stays deleted and the selection moves to a remaining one`() = runBlocking {
         val store = open().store
         val (removed, kept) = DEFAULT_ASSISTANTS
@@ -262,7 +256,9 @@ class SettingsStoreTest {
 
 private class OpenedStore(file: File, loadGate: CompletableDeferred<Unit>?) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    val disk = GatedDataStore(PreferenceDataStoreFactory.create(scope = scope) { file }, loadGate)
+    // Android 的 FileStorage 在 Windows JVM 上无法用 renameTo 覆盖已有文件。
+    private val storage = OkioStorage(FileSystem.SYSTEM, PreferencesSerializer) { file.toOkioPath() }
+    val disk = GatedDataStore(PreferenceDataStoreFactory.create(storage = storage, scope = scope), loadGate)
     val store = SettingsStore(disk, scope)
 
     suspend fun close() = scope.coroutineContext.job.cancelAndJoin()
