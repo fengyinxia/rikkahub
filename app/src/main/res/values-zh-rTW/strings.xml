@@ -10,7 +10,6 @@
   <string name="assistant_detail_basic_desc">設定名稱、頭像、模型與參數</string>
   <string name="assistant_detail_extensions_desc">快捷訊息與技能</string>
   <string name="assistant_detail_local_tools_desc">啟用本機工具如 JavaScript 引擎</string>
-  <string name="assistant_detail_mcp_desc">為助理設定 MCP 伺服器工具</string>
   <string name="assistant_detail_memory_desc">管理助理記憶體與近期聊天參考</string>
   <string name="assistant_detail_prompt_desc">設定系統提示、訊息範本與正規表示式規則</string>
   <string name="assistant_detail_request_desc">設定自訂請求標頭與主體參數</string>
@@ -116,7 +115,6 @@
   <string name="assistant_page_tab_basic">基本設定</string>
   <string name="assistant_page_tab_extensions">擴充功能</string>
   <string name="assistant_page_tab_local_tools">本地工具</string>
-  <string name="assistant_page_tab_mcp">MCP</string>
   <string name="assistant_page_tab_memory">記憶</string>
   <string name="assistant_page_tab_prompt">提示詞</string>
   <string name="assistant_page_tab_request">自定義請求</string>
@@ -351,8 +349,6 @@
   <string name="language_simplified_chinese">🇨🇳 简体中文</string>
   <string name="language_spanish">🇪🇸 西班牙文</string>
   <string name="language_traditional_chinese">🇨🇳 繁體中文</string>
-  <string name="mcp_picker_syncing">正在同步MCP伺服器...</string>
-  <string name="mcp_picker_title">MCP伺服器</string>
   <string name="menu">選單</string>
   <string name="menu_page_afternoon_greeting">下午好\uD83D\uDC4B</string>
   <string name="menu_page_evening_greeting">晚上好\uD83D\uDC4B</string>
@@ -614,7 +610,7 @@
   <string name="setting_mcp_page_streamable_http_url_placeholder">https://example.com/mcp</string>
   <string name="setting_mcp_page_title">MCP</string>
   <string name="setting_mcp_page_tools">工具</string>
-  <string name="setting_mcp_page_tools_unavailable_message">添加MCP Server時無法查看工具列表，請添加完後再來查看</string>
+  <string name="setting_mcp_page_tools_unavailable_message">暫無可用工具</string>
   <string name="setting_mcp_page_transport_type">傳輸類型</string>
   <string name="setting_mcp_page_transport_type_desc">選擇MCP伺服器的傳輸協定類型</string>
   <string name="setting_mcp_page_url_label">URL</string>
@@ -1052,8 +1048,6 @@
   <string name="backup_page_s3_path_style">路徑樣式</string>
   <string name="backup_page_s3_path_style_desc">使用 endpoint/bucket/object。關閉後使用 bucket.endpoint/object。</string>
   <string name="workspace_page_name_duplicate">名稱已存在</string>
-  <string name="setting_mcp_page_name_invalid">名稱只能包含英文字母和數字</string>
-  <string name="error_mcp_invalid_server_name">無效的MCP伺服器名稱（僅允許英數字元）：%1$s</string>
   <string name="setting_asr_configure_base_url">Base URL</string>
   <string name="setting_asr_configure_sample_rate">取樣率</string>
   <string name="setting_asr_configure_segment_duration">分段時長</string>

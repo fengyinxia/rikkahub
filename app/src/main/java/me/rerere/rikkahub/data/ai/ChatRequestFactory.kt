@@ -98,7 +98,7 @@ class ChatRequestFactory(
         RegexOutputTransformer,
     )
 
-    /** 解析本轮的助手、模型、记忆和工具；MCP 服务名不合法时抛出 InvalidMcpServerNamesException */
+    /** 解析本轮的助手、模型、记忆和工具 */
     suspend fun createContext(settings: Settings, conversation: Conversation): ChatTurnContext {
         // 模型、思考级别、搜索、工具等以会话上固定的配置为准
         val assistant = settings.getAssistantOf(conversation)

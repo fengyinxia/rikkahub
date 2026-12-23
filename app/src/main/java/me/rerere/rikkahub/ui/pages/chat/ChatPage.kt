@@ -599,7 +599,6 @@ private fun ChatFilesPickerSheet(
             state = inputState,
             assistant = assistant,
             chatModel = chatModel,
-            mcpManager = vm.mcpManager,
             onCompressContext = vm::handleCompressContext,
             onUpdateAssistant = vm::updateAssistant,
             onUpdateWorkspaceCwd = vm::updateWorkspaceCwd,

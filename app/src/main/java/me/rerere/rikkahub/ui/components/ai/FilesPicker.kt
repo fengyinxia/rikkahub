@@ -32,6 +32,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -53,6 +54,7 @@ import me.rerere.ai.provider.Model
 import me.rerere.ai.provider.ProviderSetting
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.ArrowLeft01
+import me.rerere.hugeicons.stroke.McpServer
 import me.rerere.hugeicons.stroke.ArrowRight01
 import me.rerere.hugeicons.stroke.Camera01
 import me.rerere.hugeicons.stroke.Codesandbox
@@ -69,7 +71,6 @@ import me.rerere.hugeicons.stroke.Video01
 import me.rerere.hugeicons.stroke.Voice
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.Screen
-import me.rerere.rikkahub.data.ai.mcp.McpManager
 import me.rerere.rikkahub.data.datastore.Settings
 import me.rerere.rikkahub.data.datastore.findProvider
 import me.rerere.rikkahub.data.db.entity.WorkspaceEntity
@@ -88,7 +89,6 @@ import org.koin.compose.koinInject
 // 顺序决定切换方向：往后是进入下一级，往前是返回
 private enum class FilesPickerPage {
     MAIN,
-    MCP,
     EXTENSIONS,
     SEARCH,
     SEARCH_PROVIDER,
@@ -107,7 +107,6 @@ internal fun FilesPicker(
     assistant: Assistant,
     chatModel: Model?,
     state: ChatInputState,
-    mcpManager: McpManager,
     onCompressContext: (additionalPrompt: String, keepRecentMessages: Int) -> Unit,
     onUpdateAssistant: (Assistant) -> Unit,
     onUpdateWorkspaceCwd: (String?) -> Unit,
@@ -155,14 +154,6 @@ internal fun FilesPicker(
         label = "FilesPickerPage"
     ) { currentPage ->
         when (currentPage) {
-            FilesPickerPage.MCP -> McpPickerPage(
-                assistant = assistant,
-                servers = settings.mcpServers,
-                mcpManager = mcpManager,
-                onUpdateAssistant = onUpdateAssistant,
-                onBack = { page = FilesPickerPage.MAIN },
-            )
-
             FilesPickerPage.EXTENSIONS -> ExtensionPickerPage(
                 assistant = assistant,
                 settings = settings,
@@ -279,13 +270,14 @@ internal fun FilesPicker(
                     }
 
                     if (showMcp) {
-                        McpPickerListItem(
-                            assistant = assistant,
-                            servers = settings.mcpServers,
-                            mcpManager = mcpManager,
+                        SegmentedListItem(
+                            onClick = { onUpdateAssistant(assistant.copy(enableMcp = !assistant.enableMcp)) },
                             shapes = ListItemDefaults.segmentedShapes(index = itemIndex++, count = itemCount),
-                            onClick = { page = FilesPickerPage.MCP },
-                        )
+                            leadingContent = { Icon(HugeIcons.McpServer, contentDescription = null) },
+                            trailingContent = { Switch(checked = assistant.enableMcp, onCheckedChange = null) },
+                        ) {
+                            Text("MCP")
+                        }
                     }
 
                     // Extensions (Quick Messages + Skills)

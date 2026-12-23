@@ -134,7 +134,7 @@ fun SettingMcpPage(vm: SettingVM = koinViewModel()) {
         val status by mcpManager.syncingStatus.collectAsStateWithLifecycle()
         val scope = rememberCoroutineScope()
         val state = rememberPullToRefreshState()
-        val loading = status.values.any { it == McpStatus.Connecting || it is McpStatus.Reconnecting }
+        val loading = status.values.any { it == McpStatus.Connecting }
         val layoutDirection = LocalLayoutDirection.current
         PullToRefreshBox(
             isRefreshing = loading,
@@ -264,7 +264,7 @@ private fun McpServerItem(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             when (status) {
-                McpStatus.Idle -> Icon(HugeIcons.MessageBlocked, null)
+                McpStatus.Idle -> Icon(if (item.commonOptions.enable) HugeIcons.McpServer else HugeIcons.MessageBlocked, null)
                 McpStatus.Connecting -> CircularProgressIndicator(
                     modifier = Modifier.size(
                         24.dp
@@ -272,9 +272,6 @@ private fun McpServerItem(
                 )
 
                 McpStatus.Connected -> Icon(HugeIcons.McpServer, null)
-                is McpStatus.Reconnecting -> CircularProgressIndicator(
-                    modifier = Modifier.size(24.dp)
-                )
                 is McpStatus.Error -> Icon(HugeIcons.AlertCircle, null)
                 McpStatus.NeedsAuthorization -> Icon(HugeIcons.AlertCircle, null)
                 McpStatus.Authorizing -> CircularProgressIndicator(

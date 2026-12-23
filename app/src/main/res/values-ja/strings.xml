@@ -10,7 +10,6 @@
   <string name="assistant_detail_basic_desc">名前、アバター、モデル、パラメータを設定</string>
   <string name="assistant_detail_extensions_desc">クイックメッセージとスキル</string>
   <string name="assistant_detail_local_tools_desc">JavaScriptエンジンなどのローカルツールを有効化</string>
-  <string name="assistant_detail_mcp_desc">アシスタント用のMCPサーバーツールを設定</string>
   <string name="assistant_detail_memory_desc">アシスタントメモリと最近のチャット参照を管理</string>
   <string name="assistant_detail_prompt_desc">システムプロンプト、メッセージテンプレート、正規表現ルールを設定</string>
   <string name="assistant_detail_request_desc">カスタムリクエストヘッダーとボディパラメータを設定</string>
@@ -116,7 +115,6 @@
   <string name="assistant_page_tab_basic">基本設定</string>
   <string name="assistant_page_tab_extensions">拡張機能</string>
   <string name="assistant_page_tab_local_tools">ローカルツール</string>
-  <string name="assistant_page_tab_mcp">MCP</string>
   <string name="assistant_page_tab_memory">記憶</string>
   <string name="assistant_page_tab_prompt">プロンプト</string>
   <string name="assistant_page_tab_request">カスタムリクエスト</string>
@@ -351,8 +349,6 @@
   <string name="language_simplified_chinese">🇨🇳 简体中文</string>
   <string name="language_spanish">🇪🇸 スペイン語</string>
   <string name="language_traditional_chinese">🇨🇳 繁體中文</string>
-  <string name="mcp_picker_syncing">MCPサーバーを同期中...</string>
-  <string name="mcp_picker_title">MCPサーバー</string>
   <string name="menu">メニュー</string>
   <string name="menu_page_afternoon_greeting">こんにちは\uD83D\uDC4B</string>
   <string name="menu_page_evening_greeting">こんばんは\uD83D\uDC4B</string>
@@ -614,7 +610,7 @@
   <string name="setting_mcp_page_streamable_http_url_placeholder">https://example.com/mcp</string>
   <string name="setting_mcp_page_title">MCP</string>
   <string name="setting_mcp_page_tools">ツール</string>
-  <string name="setting_mcp_page_tools_unavailable_message">MCPサーバー追加時にはツールリストを表示できません。追加完了後に再度確認してください</string>
+  <string name="setting_mcp_page_tools_unavailable_message">利用可能なツールはありません</string>
   <string name="setting_mcp_page_transport_type">転送タイプ</string>
   <string name="setting_mcp_page_transport_type_desc">MCPサーバーの転送プロトコルタイプを選択</string>
   <string name="setting_mcp_page_url_label">URL</string>
@@ -1052,8 +1048,6 @@
   <string name="backup_page_s3_path_style">パス形式</string>
   <string name="backup_page_s3_path_style_desc">endpoint/bucket/object を使用します。オフにすると bucket.endpoint/object を使用します。</string>
   <string name="workspace_page_name_duplicate">名前は既に存在します</string>
-  <string name="setting_mcp_page_name_invalid">名前は英数字のみ使用可能です。</string>
-  <string name="error_mcp_invalid_server_name">無効なMCPサーバー名です（英数字のみ使用可能）：%1$s</string>
   <string name="setting_asr_configure_base_url">Base URL</string>
   <string name="setting_asr_configure_sample_rate">サンプルレート</string>
   <string name="setting_asr_configure_segment_duration">セグメント長</string>

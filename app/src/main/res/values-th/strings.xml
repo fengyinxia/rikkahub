@@ -20,7 +20,6 @@
   <string name="assistant_detail_basic_desc">กำหนดชื่อ อวตาร โมเดล และพารามิเตอร์</string>
   <string name="assistant_detail_extensions_desc">ข้อความด่วนและทักษะ</string>
   <string name="assistant_detail_local_tools_desc">เปิดใช้งานเครื่องมือในเครื่อง เช่น เอนจิน JavaScript</string>
-  <string name="assistant_detail_mcp_desc">กำหนดค่าเครื่องมือเซิร์ฟเวอร์ MCP สำหรับผู้ช่วย</string>
   <string name="assistant_detail_memory_desc">จัดการความจำของผู้ช่วยและการอ้างอิงแชทล่าสุด</string>
   <string name="assistant_detail_prompt_desc">ตั้งค่าพรอมต์ระบบ เทมเพลตข้อความ และกฎ regex</string>
   <string name="assistant_detail_request_desc">กำหนดค่าส่วนหัวคำขอและพารามิเตอร์ body ที่กำหนดเอง</string>
@@ -206,7 +205,6 @@
   <string name="backup_page_unknown_error">เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ</string>
   <string name="assistant_page_tab_extensions">ส่วนขยาย</string>
   <string name="assistant_page_tab_local_tools">เครื่องมือภายในเครื่อง</string>
-  <string name="assistant_page_tab_mcp">MCP</string>
   <string name="assistant_page_tab_memory">ความจำ</string>
   <string name="assistant_page_tab_prompt">พรอมต์</string>
   <string name="assistant_page_tab_request">คำขอกำหนดเอง</string>
@@ -325,7 +323,6 @@
   <string name="error_title_send_message">ส่งข้อความไม่สำเร็จ</string>
   <string name="error_title_tool_approval">ประมวลผลการเรียกใช้เครื่องมือไม่สำเร็จ</string>
   <string name="error_title_tool_unavailable">เครื่องมือไม่พร้อมใช้งาน</string>
-  <string name="error_mcp_invalid_server_name">ชื่อเซิร์ฟเวอร์ MCP ไม่ถูกต้อง (อนุญาตเฉพาะตัวอักษรและตัวเลขเท่านั้น): %1$s</string>
   <string name="error_title_translate_message">แปลข้อความไม่สำเร็จ</string>
   <string name="expand_translation">ขยายคำแปล</string>
   <string name="export_image_warning">"เนื้อหาข้างต้นสร้างโดยปัญญาประดิษฐ์และอาจมีข้อมูลที่ไม่ถูกต้อง "</string>
@@ -388,8 +385,6 @@
   <string name="language_simplified_chinese">🇨🇳 简体中文</string>
   <string name="language_spanish">🇪🇸 Español</string>
   <string name="language_traditional_chinese">🇨🇳 繁體中文</string>
-  <string name="mcp_picker_syncing">กำลังซิงค์เซิร์ฟเวอร์ MCP...</string>
-  <string name="mcp_picker_title">เซิร์ฟเวอร์ MCP</string>
   <string name="menu">เมนู</string>
   <string name="menu_page_afternoon_greeting">สวัสดีตอนบ่าย\uD83D\uDC4B</string>
   <string name="menu_page_evening_greeting">สวัสดีตอนเย็น\uD83D\uDC4B</string>
@@ -667,7 +662,7 @@
   <string name="setting_mcp_page_name">ชื่อ</string>
   <string name="setting_mcp_page_name_desc">ชื่อที่แสดงสำหรับเซิร์ฟเวอร์ MCP</string>
   <string name="setting_mcp_page_tools">เครื่องมือ</string>
-  <string name="setting_mcp_page_tools_unavailable_message">ไม่สามารถดูรายการเครื่องมือได้ขณะเพิ่มเซิร์ฟเวอร์ MCP โปรดกลับมาตรวจสอบอีกครั้งหลังจากเพิ่มแล้ว</string>
+  <string name="setting_mcp_page_tools_unavailable_message">ไม่มีเครื่องมือที่ใช้ได้</string>
   <string name="setting_mcp_page_transport_type">ประเภทการรับส่งข้อมูล</string>
   <string name="setting_mcp_page_transport_type_desc">เลือกประเภทโปรโตคอลการรับส่งข้อมูลสำหรับเซิร์ฟเวอร์ MCP</string>
   <string name="setting_mcp_page_url_label">URL</string>
@@ -1088,7 +1083,6 @@
   <string name="tool_ui_delete_file">ลบ: %s</string>
   <string name="tool_ui_file">ไฟล์</string>
   <string name="workspace_page_name_duplicate">ชื่อนี้มีอยู่แล้ว</string>
-  <string name="setting_mcp_page_name_invalid">ชื่อสามารถมีได้เฉพาะตัวอักษรภาษาอังกฤษและตัวเลขเท่านั้น</string>
   <string name="log_page_record_requests">บันทึกคำขอ</string>
   <string name="log_page_record_requests_desc">บันทึกส่วนหัวของคำขอ เนื้อหาคำขอ และข้อมูลเมตาของการตอบกลับ</string>
   <string name="chat_message_tool_recent_chats">ดูแชทล่าสุด</string>

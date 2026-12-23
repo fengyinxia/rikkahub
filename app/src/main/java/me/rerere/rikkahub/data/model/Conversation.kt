@@ -36,6 +36,8 @@ data class Conversation(
     val folderId: Uuid? = null,
     @Transient
     val newConversation: Boolean = false,
+    @Transient
+    val draftMcpEnabled: Boolean = newConversation,
     // 列表查询带出的最后一条消息摘要，只读；保存时会按 messageNodes 重新计算，不读这个字段
     @Transient
     val preview: String = "",

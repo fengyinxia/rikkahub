@@ -33,9 +33,6 @@ internal fun shouldUseExternalWebSearch(assistant: Assistant, model: Model): Boo
     return assistant.enableWebSearch && BuiltInTools.Search !in model.tools
 }
 
-class InvalidMcpServerNamesException(val names: List<String>) :
-    IllegalStateException("Invalid MCP server names: ${names.joinToString(", ")}")
-
 /** Creates the complete tool set for one generation run, including approval resumption. */
 class ChatToolFactory(
     private val context: Context,
@@ -77,25 +74,10 @@ class ChatToolFactory(
                 )
             }
 
-            val mcpTools = mcpManager.getAllAvailableTools(assistant)
-            val invalidNames = mcpTools
-                .map { it.second }
-                .distinct()
-                .filter { name -> name.isEmpty() || !name.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' } }
-            if (invalidNames.isNotEmpty()) {
-                throw InvalidMcpServerNamesException(invalidNames)
-            }
-            mcpTools.forEach { (serverId, serverName, tool) ->
-                add(
-                    Tool(
-                        name = "mcp__${serverName}__${tool.name}",
-                        description = tool.description ?: "",
-                        parameters = { tool.inputSchema },
-                        needsApproval = { tool.needsApproval },
-                        execute = { mcpManager.callTool(serverId, tool.name, it.jsonObject) },
-                    )
-                )
-            }
+            val entries = mcpManager.getAllAvailableTools(assistant).map { (id, name, tool) -> McpEntry(id, name, tool) }
+            addAll(createMcpTools(entries) { target, args ->
+                mcpManager.callTool(target.serverId, target.tool, args)
+            })
         }
         // 过长的输出存成文件让模型用 shell 按需读取；没有 shell 时模型读不到文件，只能原样返回。
         // 文件放在本机, 只有本地 Rootfs 挂载了 /tool_outputs, 远程工作区同样读不到

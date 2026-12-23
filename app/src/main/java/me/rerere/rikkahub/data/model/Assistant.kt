@@ -37,7 +37,8 @@ data class Assistant(
     val maxTokens: Int? = null,
     val customHeaders: List<CustomHeader> = emptyList(),
     val customBodies: List<CustomBody> = emptyList(),
-    val mcpServers: Set<Uuid> = emptySet(),
+    @kotlinx.serialization.Transient
+    val enableMcp: Boolean = false, // 仅用于会话视图，不写入助手设置
     val localTools: List<LocalToolOption> = listOf(LocalToolOption.TimeInfo),
     val enableWebSearch: Boolean = false, // 网络搜索开关(每个助手独立)
     val workspaceId: Uuid? = null,

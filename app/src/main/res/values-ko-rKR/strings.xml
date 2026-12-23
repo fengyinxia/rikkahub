@@ -10,7 +10,6 @@
   <string name="assistant_detail_basic_desc">이름, 아바타, 모델 및 매개변수 구성</string>
   <string name="assistant_detail_extensions_desc">빠른 메시지 및 스킬</string>
   <string name="assistant_detail_local_tools_desc">JavaScript 엔진 같은 로컬 도구 활성화</string>
-  <string name="assistant_detail_mcp_desc">어시스턴트용 MCP 서버 도구 구성</string>
   <string name="assistant_detail_memory_desc">어시스턴트 메모리 및 최근 채팅 참조 관리</string>
   <string name="assistant_detail_prompt_desc">시스템 프롬프트, 메시지 템플릿 및 정규식 규칙 설정</string>
   <string name="assistant_detail_request_desc">사용자 지정 요청 헤더 및 본문 매개변수 구성</string>
@@ -116,7 +115,6 @@
   <string name="assistant_page_tab_basic">기본 설정</string>
   <string name="assistant_page_tab_extensions">확장 프로그램</string>
   <string name="assistant_page_tab_local_tools">로컬 도구</string>
-  <string name="assistant_page_tab_mcp">MCP</string>
   <string name="assistant_page_tab_memory">기억 기능</string>
   <string name="assistant_page_tab_prompt">프롬프트</string>
   <string name="assistant_page_tab_request">사용자 요청</string>
@@ -351,8 +349,6 @@
   <string name="language_simplified_chinese">🇨🇳 중국어(간체)</string>
   <string name="language_spanish">🇪🇸 스페인어</string>
   <string name="language_traditional_chinese">🇨🇳 중국어(번체)</string>
-  <string name="mcp_picker_syncing">MCP 서버 동기화 중...</string>
-  <string name="mcp_picker_title">MCP 서버</string>
   <string name="menu">메뉴</string>
   <string name="menu_page_afternoon_greeting">좋은 오후입니다\uD83D\uDC4B</string>
   <string name="menu_page_evening_greeting">좋은 저녁입니다\uD83D\uDC4B</string>
@@ -614,7 +610,7 @@
   <string name="setting_mcp_page_streamable_http_url_placeholder">https://example.com/mcp</string>
   <string name="setting_mcp_page_title">MCP</string>
   <string name="setting_mcp_page_tools">도구</string>
-  <string name="setting_mcp_page_tools_unavailable_message">MCP 서버 추가 시 도구 목록 확인 불가. 추가 후 다시 확인하세요</string>
+  <string name="setting_mcp_page_tools_unavailable_message">사용 가능한 도구 없음</string>
   <string name="setting_mcp_page_transport_type">전송 유형</string>
   <string name="setting_mcp_page_transport_type_desc">MCP 서버의 전송 프로토콜 유형 선택</string>
   <string name="setting_mcp_page_url_label">URL</string>
@@ -1052,8 +1048,6 @@
   <string name="backup_page_s3_path_style">경로 스타일</string>
   <string name="backup_page_s3_path_style_desc">endpoint/bucket/object를 사용합니다. 끄면 bucket.endpoint/object를 사용합니다.</string>
   <string name="workspace_page_name_duplicate">이름이 이미 존재합니다</string>
-  <string name="setting_mcp_page_name_invalid">이름은 영어 문자와 숫자만 포함할 수 있습니다.</string>
-  <string name="error_mcp_invalid_server_name">유효하지 않은 MCP 서버 이름입니다 (영숫자만 허용됨): %1$s</string>
   <string name="setting_asr_configure_base_url">Base URL</string>
   <string name="setting_asr_configure_sample_rate">샘플 레이트</string>
   <string name="setting_asr_configure_segment_duration">세그먼트 길이</string>

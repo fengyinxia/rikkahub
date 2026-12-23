@@ -25,11 +25,13 @@ import kotlinx.serialization.json.contentOrNull
 import me.rerere.ai.ui.UIMessagePart
 import me.rerere.common.http.jsonObjectOrNull
 import me.rerere.hugeicons.HugeIcons
+import me.rerere.hugeicons.stroke.McpServer
 import me.rerere.hugeicons.stroke.Tools
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.model.Assistant
 import me.rerere.rikkahub.ui.components.richtext.HighlightCodeBlock
 import me.rerere.rikkahub.ui.components.richtext.ZoomableAsyncImage
+import me.rerere.rikkahub.ui.context.LocalSettings
 import me.rerere.rikkahub.utils.JsonInstant
 import me.rerere.rikkahub.utils.JsonInstantPretty
 import me.rerere.rikkahub.utils.jsonPrimitiveOrNull
@@ -88,11 +90,27 @@ private object DefaultToolUIRenderer : ToolUIRenderer {
     override val toolName: String get() = ""
 }
 
+private object McpCallToolUI : ToolUIRenderer {
+    override val toolName = "call_mcp_tool"
+
+    override fun icon(context: ToolUIContext) = HugeIcons.McpServer
+
+    @Composable
+    override fun title(context: ToolUIContext): String {
+        val id = context.arguments.getStringContent("id") ?: return super.title(context)
+        val serverId = id.substringBefore('/')
+        val server = LocalSettings.current.mcpServers.find { it.id.toString() == serverId }
+        val name = server?.commonOptions?.name ?: "MCP"
+        return stringResource(R.string.chat_message_tool_call_generic, "$name · ${id.substringAfter('/')}")
+    }
+}
+
 /**
  * 工具 UI 渲染器注册表, 为新工具定制渲染时在 [renderers] 中注册即可
  */
 object ToolUIRegistry {
     private val renderers: Map<String, ToolUIRenderer> = listOf(
+        McpCallToolUI,
         SearchWebToolUI,
         ScrapeWebToolUI,
         GetTimeInfoToolUI,

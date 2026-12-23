@@ -99,14 +99,12 @@ class McpManager(
     val syncingStatus: StateFlow<Map<Uuid, McpStatus>>
         get() = statusStore.status
 
-    fun getClient(config: McpServerConfig): Client? = sessionRegistry.getClient(config.id)
-
     fun getStatus(config: McpServerConfig): Flow<McpStatus> = sessionRegistry.getStatus(config.id)
 
     fun getAllAvailableTools(assistant: Assistant): List<Triple<Uuid, String, McpTool>> {
-        val settings = settingsStore.settingsFlow.value
-        return settings.mcpServers
-            .filter { it.commonOptions.enable && it.id in assistant.mcpServers }
+        if (!assistant.enableMcp) return emptyList()
+        return settingsStore.settingsFlow.value.mcpServers
+            .filter { it.commonOptions.enable && it.commonOptions.name.isNotBlank() }
             .flatMap { server ->
                 server.commonOptions.tools
                     .filter { tool -> tool.enable }
@@ -114,9 +112,9 @@ class McpManager(
             }
     }
 
-    suspend fun callTool(serverId: Uuid, toolName: String, args: JsonObject): List<UIMessagePart> {
+    suspend fun callTool(serverId: Uuid, tool: McpTool, args: JsonObject): List<UIMessagePart> {
         val result = try {
-            sessionRegistry.callTool(serverId, toolName, args)
+            sessionRegistry.callTool(serverId, tool, args)
         } catch (e: CancellationException) {
             throw e
         } catch (e: McpClientUnavailableException) {

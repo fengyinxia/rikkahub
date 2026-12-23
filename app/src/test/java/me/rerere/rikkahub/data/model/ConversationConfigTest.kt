@@ -4,7 +4,6 @@ import me.rerere.ai.core.ReasoningLevel
 import me.rerere.ai.provider.BuiltInTools
 import me.rerere.ai.provider.Model
 import me.rerere.ai.provider.ProviderSetting
-import me.rerere.rikkahub.data.ai.mcp.McpServerConfig
 import me.rerere.rikkahub.data.datastore.Settings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -17,14 +16,12 @@ import kotlin.uuid.Uuid
 class ConversationConfigTest {
     private val modelA = Model(modelId = "model-a", displayName = "Model A", tools = setOf(BuiltInTools.Search))
     private val modelB = Model(modelId = "model-b", displayName = "Model B")
-    private val mcpServer = Uuid.random()
     private val workspace = Uuid.random()
 
     private val assistant = Assistant(
         chatModelId = modelA.id,
         reasoningLevel = ReasoningLevel.HIGH,
         enableWebSearch = true,
-        mcpServers = setOf(mcpServer),
         workspaceId = workspace,
         enabledSkills = setOf("skill"),
     )
@@ -34,7 +31,6 @@ class ConversationConfigTest {
         assistants = listOf(assistant),
         chatModelId = modelB.id,
         providers = listOf(ProviderSetting.OpenAI(models = listOf(modelA, modelB))),
-        mcpServers = listOf(McpServerConfig.StreamableHTTPServer(id = mcpServer)),
     )
 
     private fun conversation(assistant: Assistant = this.assistant) = Conversation(
@@ -60,7 +56,6 @@ class ConversationConfigTest {
                 reasoningLevel = ReasoningLevel.HIGH,
                 enableWebSearch = true,
                 builtInSearch = true,
-                mcpServers = setOf(mcpServer),
                 workspaceId = workspace,
                 enabledSkills = setOf("skill"),
             ),
@@ -86,7 +81,6 @@ class ConversationConfigTest {
             chatModelId = modelB.id,
             reasoningLevel = ReasoningLevel.OFF,
             enableWebSearch = false,
-            mcpServers = emptySet(),
             workspaceId = null,
             enabledSkills = emptySet(),
             systemPrompt = "changed",
@@ -136,13 +130,24 @@ class ConversationConfigTest {
     }
 
     @Test
-    fun `bound conversation drops references to removed items`() {
-        val bound = conversation().bindConfig(settings())
-        val emptied = settings().copy(mcpServers = emptyList())
+    fun `legacy MCP selections become a conversation switch`() {
+        val json = kotlinx.serialization.json.Json
+        fun read(value: String) = json.decodeFromString<ConversationConfig>(value).enableMcp
+        assertFalse(read("{}"))
+        assertFalse(read("""{"mcpServers":[]}"""))
+        assertTrue(read("""{"mcpServers":["${Uuid.random()}"]}"""))
+        assertTrue(read("""{"enableMcp":true}"""))
+    }
 
-        val resolved = emptied.getAssistantOf(bound)
-
-        assertEquals(emptySet<Uuid>(), resolved.mcpServers)
+    @Test
+    fun `draft MCP switch never changes the assistant or another conversation`() {
+        val draft = conversation().copy(newConversation = true, draftMcpEnabled = true)
+        val enabled = settings().getAssistantOf(draft)
+        assertTrue(enabled.enableMcp)
+        assertEquals(assistant, enabled.withoutConversationFields(draft, assistant))
+        val off = draft.withAssistantUpdate(enabled.copy(enableMcp = false), settings())
+        assertFalse(off.bindConfig(settings()).config!!.enableMcp)
+        assertTrue(draft.bindConfig(settings()).config!!.enableMcp)
     }
 
     @Test

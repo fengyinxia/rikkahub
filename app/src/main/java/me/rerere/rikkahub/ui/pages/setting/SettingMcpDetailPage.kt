@@ -76,7 +76,6 @@ import me.rerere.hugeicons.stroke.Tools
 import me.rerere.hugeicons.stroke.View
 import me.rerere.hugeicons.stroke.ViewOff
 import me.rerere.rikkahub.R
-import me.rerere.rikkahub.data.ai.mcp.McpManager
 import me.rerere.rikkahub.data.ai.mcp.McpServerConfig
 import me.rerere.rikkahub.data.ai.mcp.McpTool
 import me.rerere.rikkahub.ui.components.nav.BackButton
@@ -93,7 +92,6 @@ import me.rerere.ui.components.Switch
 import me.rerere.ui.components.SwitchSize
 import me.rerere.ui.toast.ToastType
 import org.koin.androidx.compose.koinViewModel
-import org.koin.compose.koinInject
 import kotlin.uuid.Uuid
 
 private enum class McpDetailTab(
@@ -240,7 +238,7 @@ private fun McpBasicSettingsTab(
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf(true) }
-    val canSave = draft.commonOptions.name.isNotBlank() && isValidMcpName(draft.commonOptions.name)
+    val canSave = draft.commonOptions.name.isNotBlank()
 
     Box(
         modifier = Modifier
@@ -378,7 +376,6 @@ private fun McpCommonOptionsConfigure(
                 Text(stringResource(R.string.setting_mcp_page_name_desc))
             }
         ) {
-            val nameInvalid = !isValidMcpName(config.commonOptions.name)
             OutlinedTextField(
                 value = config.commonOptions.name,
                 onValueChange = { name ->
@@ -397,10 +394,6 @@ private fun McpCommonOptionsConfigure(
                 label = { Text(stringResource(R.string.setting_mcp_page_name)) },
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = { Text(stringResource(R.string.setting_mcp_page_name_placeholder)) },
-                isError = nameInvalid,
-                supportingText = if (nameInvalid) {
-                    { Text(stringResource(R.string.setting_mcp_page_name_invalid)) }
-                } else null
             )
         }
 
@@ -646,14 +639,13 @@ private fun McpToolsConfigure(
     config: McpServerConfig,
     onToolChange: (McpTool) -> Unit,
 ) {
-    val mcpManager = koinInject<McpManager>()
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (mcpManager.getClient(config) == null) {
+        if (config.commonOptions.tools.isEmpty()) {
             item {
                 Text(stringResource(R.string.setting_mcp_page_tools_unavailable_message))
             }
@@ -775,8 +767,4 @@ private fun McpToolCard(
             }
         }
     }
-}
-
-private fun isValidMcpName(name: String): Boolean {
-    return name.isEmpty() || name.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' }
 }

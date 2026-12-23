@@ -333,8 +333,4 @@ class SettingsStore internal constructor(
     suspend fun updateAssistantWebSearch(assistantId: Uuid, enabled: Boolean) {
         updateAssistant(assistantId) { it.copy(enableWebSearch = enabled) }
     }
-
-    suspend fun updateAssistantMcpServers(assistantId: Uuid, mcpServers: Set<Uuid>) {
-        updateAssistant(assistantId) { it.copy(mcpServers = mcpServers) }
-    }
 }

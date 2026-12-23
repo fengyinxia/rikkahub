@@ -10,7 +10,6 @@
   <string name="assistant_detail_basic_desc">ضبط الاسم والصورة الرمزية والنموذج والمعلمات</string>
   <string name="assistant_detail_extensions_desc">الرسائل السريعة والمهارات</string>
   <string name="assistant_detail_local_tools_desc">تمكين الأدوات المحلية مثل محرك JavaScript</string>
-  <string name="assistant_detail_mcp_desc">ضبط أدوات خادم MCP للمساعد</string>
   <string name="assistant_detail_memory_desc">إدارة ذاكرة المساعد ومراجع الدردشة الحديثة</string>
   <string name="assistant_detail_prompt_desc">تعيين مطالبات النظام وقوالب الرسائل وقواعد regex</string>
   <string name="assistant_detail_request_desc">ضبط رؤوس الطلب المخصصة ومعلمات الجسم</string>
@@ -130,7 +129,6 @@
   <string name="assistant_page_tab_basic">الإعدادات الأساسية</string>
   <string name="assistant_page_tab_extensions">الإضافات</string>
   <string name="assistant_page_tab_local_tools">الأدوات المحلية</string>
-  <string name="assistant_page_tab_mcp">MCP</string>
   <string name="assistant_page_tab_memory">الذاكرة</string>
   <string name="assistant_page_tab_prompt">المطالبات</string>
   <string name="assistant_page_tab_request">طلب مخصص</string>
@@ -387,7 +385,6 @@
   <string name="editing">جارٍ التعديل</string>
   <string name="emoji_picker_search_placeholder">ابحث عن الرموز التعبيرية...</string>
   <string name="emoji_picker_select_skin_tone">اختر لون البشرة</string>
-  <string name="error_mcp_invalid_server_name">اسم خادم MCP غير صالح (يُسمح فقط بالأحرف والأرقام): %1$s</string>
   <string name="error_title_compress_conversation">فشل ضغط المحادثة</string>
   <string name="error_title_generate_title">فشل توليد العنوان التلقائي</string>
   <string name="error_title_generation">فشل توليد الرسالة</string>
@@ -443,8 +440,6 @@
   <string name="language_traditional_chinese">🇨🇳 繁體中文</string>
   <string name="log_page_record_requests">تسجيل الطلبات</string>
   <string name="log_page_record_requests_desc">التقاط رؤوس الطلبات وأجسامها والبيانات الوصفية للاستجابة</string>
-  <string name="mcp_picker_syncing">جارٍ مزامنة خوادم MCP...</string>
-  <string name="mcp_picker_title">خوادم MCP</string>
   <string name="menu">القائمة</string>
   <string name="menu_page_afternoon_greeting">مساء الخير\uD83D\uDC4B</string>
   <string name="menu_page_evening_greeting">مساء الخير👋</string>
@@ -748,7 +743,6 @@
   <string name="setting_mcp_page_import_title">استيراد خادم MCP</string>
   <string name="setting_mcp_page_name">الاسم</string>
   <string name="setting_mcp_page_name_desc">اسم العرض لخادم MCP</string>
-  <string name="setting_mcp_page_name_invalid">يمكن أن يحتوي الاسم على أحرف إنجليزية وأرقام فقط</string>
   <string name="setting_mcp_page_name_placeholder">مثال: خادم MCP الخاص بي</string>
   <string name="setting_mcp_page_needs_approval">يتطلب موافقة</string>
   <string name="setting_mcp_page_no_mcp_servers_found">لم يتم العثور على خوادم MCP</string>
@@ -760,7 +754,7 @@
   <string name="setting_mcp_page_streamable_http_url_placeholder">https://example.com/mcp</string>
   <string name="setting_mcp_page_title">MCP</string>
   <string name="setting_mcp_page_tools">الأدوات</string>
-  <string name="setting_mcp_page_tools_unavailable_message">تعذّر عرض قائمة الأدوات عند إضافة خادم MCP، يرجى التحقق مرة أخرى بعد الإضافة</string>
+  <string name="setting_mcp_page_tools_unavailable_message">لا توجد أدوات متاحة</string>
   <string name="setting_mcp_page_transport_type">نوع النقل</string>
   <string name="setting_mcp_page_transport_type_desc">اختر نوع بروتوكول النقل لخادم MCP</string>
   <string name="setting_mcp_page_url_label">URL</string>

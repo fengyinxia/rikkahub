@@ -89,7 +89,6 @@
   <string name="assistant_detail_basic_desc">Name, Avatar, Modell und Parameter konfigurieren</string>
   <string name="assistant_detail_extensions_desc">Schnellnachrichten und Skills</string>
   <string name="assistant_detail_local_tools_desc">Lokale Tools wie die JavaScript-Engine aktivieren</string>
-  <string name="assistant_detail_mcp_desc">MCP-Server-Tools für den Assistenten konfigurieren</string>
   <string name="assistant_detail_memory_desc">Erinnerungen des Assistenten und aktuelle Chat-Referenzen verwalten</string>
   <string name="assistant_detail_prompt_desc">Systemprompts, Nachrichtenvorlagen und Regex-Regeln festlegen</string>
   <string name="assistant_detail_request_desc">Benutzerdefinierte Anfrage-Header und Body-Parameter konfigurieren</string>
@@ -166,7 +165,6 @@
   <string name="backup_page_password">Passwort</string>
   <string name="assistant_page_tab_extensions">Erweiterungen</string>
   <string name="assistant_page_tab_local_tools">Lokale Tools</string>
-  <string name="assistant_page_tab_mcp">MCP</string>
   <string name="assistant_page_tab_memory">Erinnerungen</string>
   <string name="assistant_page_tab_prompt">Prompts</string>
   <string name="assistant_page_tab_request">Benutzerdefinierte Anfrage</string>
@@ -340,8 +338,6 @@
   <string name="language_simplified_chinese">🇨🇳 简体中文</string>
   <string name="language_spanish">🇪🇸 Español</string>
   <string name="language_traditional_chinese">🇨🇳 繁體中文</string>
-  <string name="mcp_picker_syncing">MCP-Server werden synchronisiert...</string>
-  <string name="mcp_picker_title">MCP-Server</string>
   <string name="menu">Menü</string>
   <string name="menu_page_afternoon_greeting">Guten Tag👋</string>
   <string name="menu_page_evening_greeting">Guten Abend👋</string>
@@ -366,7 +362,6 @@
   <string name="error_title_send_message">Nachricht konnte nicht gesendet werden</string>
   <string name="error_title_tool_approval">Tool-Aufruf konnte nicht verarbeitet werden</string>
   <string name="error_title_tool_unavailable">Tool nicht verfügbar</string>
-  <string name="error_mcp_invalid_server_name">Ungültiger MCP-Servername (nur alphanumerische Zeichen erlaubt): %1$s</string>
   <string name="error_title_translate_message">Nachricht konnte nicht übersetzt werden</string>
   <string name="expand_translation">Übersetzung ausklappen</string>
   <string name="export_image_warning">\"Der obige Inhalt wurde durch künstliche Intelligenz erzeugt und kann Ungenauigkeiten enthalten. \"</string>
@@ -730,7 +725,7 @@
   <string name="setting_page_data_backup_desc">App-Daten sichern und wiederherstellen</string>
   <string name="setting_page_data_settings">Dateneinstellungen</string>
   <string name="setting_mcp_page_tools">Tools</string>
-  <string name="setting_mcp_page_tools_unavailable_message">Die Tool-Liste kann beim Hinzufügen eines MCP-Servers nicht angezeigt werden; bitte prüfe sie nach dem Hinzufügen erneut.</string>
+  <string name="setting_mcp_page_tools_unavailable_message">Keine Tools verfügbar</string>
   <string name="setting_mcp_page_transport_type">Transporttyp</string>
   <string name="setting_mcp_page_transport_type_desc">Wähle den Typ des Transportprotokolls für den MCP-Server aus.</string>
   <string name="setting_mcp_page_url_label">URL</string>
@@ -1086,7 +1081,6 @@
   <string name="tool_ui_replay">Erneut abspielen</string>
   <string name="tool_ui_file">Datei</string>
   <string name="workspace_page_name_duplicate">Name existiert bereits</string>
-  <string name="setting_mcp_page_name_invalid">Name darf nur englische Buchstaben und Zahlen enthalten</string>
   <string name="log_page_record_requests">Anfragen aufzeichnen</string>
   <string name="log_page_record_requests_desc">Anfrage-Header, Bodies und Antwort-Metadaten erfassen</string>
   <string name="chat_message_tool_recent_chats">Letzte Chats anzeigen</string>

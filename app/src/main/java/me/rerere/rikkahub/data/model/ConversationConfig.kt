@@ -1,6 +1,12 @@
 package me.rerere.rikkahub.data.model
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNames
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.JsonTransformingSerializer
 import me.rerere.ai.core.ReasoningLevel
 import me.rerere.ai.provider.BuiltInTools
 import me.rerere.ai.provider.Model
@@ -22,17 +28,25 @@ data class ConversationConfig(
     val reasoningLevel: ReasoningLevel = ReasoningLevel.AUTO,
     val enableWebSearch: Boolean = false,
     val builtInSearch: Boolean = false, // 模型内置搜索，覆盖模型自身的开关
-    val mcpServers: Set<Uuid> = emptySet(),
+    @JsonNames("mcpServers")
+    @Serializable(with = McpEnabledSerializer::class)
+    val enableMcp: Boolean = false,
     val workspaceId: Uuid? = null,
     val enabledSkills: Set<String> = emptySet(),
 )
+
+// 旧快照用服务器 ID 数组表示选择，缺失或空数组保持关闭。
+private object McpEnabledSerializer : JsonTransformingSerializer<Boolean>(Boolean.serializer()) {
+    override fun transformDeserialize(element: JsonElement): JsonElement =
+        if (element is JsonArray) JsonPrimitive(element.isNotEmpty()) else element
+}
 
 // 内置搜索是模型的开关，不在助手上，由调用方另行填入
 private fun Assistant.toConversationConfig() = ConversationConfig(
     chatModelId = chatModelId,
     reasoningLevel = reasoningLevel,
     enableWebSearch = enableWebSearch,
-    mcpServers = mcpServers,
+    enableMcp = enableMcp,
     workspaceId = workspaceId,
     enabledSkills = enabledSkills,
 )
@@ -41,14 +55,17 @@ private fun Assistant.withConversationConfig(config: ConversationConfig) = copy(
     chatModelId = config.chatModelId,
     reasoningLevel = config.reasoningLevel,
     enableWebSearch = config.enableWebSearch,
-    mcpServers = config.mcpServers,
+    enableMcp = config.enableMcp,
     workspaceId = config.workspaceId,
     enabledSkills = config.enabledSkills,
 )
 
 /** 会话视角下的助手：会话开始后，会话持有的字段覆盖助手自身的值。 */
 fun Assistant.withConversation(conversation: Conversation): Assistant {
-    val config = conversation.config ?: return this
+    val config = conversation.config
+    if (config == null) {
+        return if (enableMcp == conversation.draftMcpEnabled) this else copy(enableMcp = conversation.draftMcpEnabled)
+    }
     return withConversationConfig(config)
 }
 
@@ -57,7 +74,7 @@ fun Conversation.withAssistantUpdate(updated: Assistant, settings: Settings): Co
     val previous = settings.getAssistantOf(this)
     val config = config
     val conversation = if (config == null) {
-        this
+        if (draftMcpEnabled == updated.enableMcp) this else copy(draftMcpEnabled = updated.enableMcp)
     } else {
         copy(
             config = updated.toConversationConfig().copy(
@@ -77,7 +94,7 @@ fun Conversation.withAssistantUpdate(updated: Assistant, settings: Settings): Co
 /** 聊天页改动助手后写回助手设置的部分：会话持有的字段保持 [stored] 的原值。 */
 fun Assistant.withoutConversationFields(conversation: Conversation, stored: Assistant): Assistant =
     if (conversation.config == null) {
-        this
+        if (enableMcp == stored.enableMcp) this else copy(enableMcp = stored.enableMcp)
     } else {
         withConversationConfig(stored.toConversationConfig())
     }
@@ -87,14 +104,8 @@ fun Settings.getStoredAssistantOf(conversation: Conversation): Assistant =
     getAssistantById(conversation.assistantId) ?: getCurrentAssistant()
 
 /** 会话所属的助手（会话视角）。 */
-fun Settings.getAssistantOf(conversation: Conversation): Assistant {
-    val assistant = getStoredAssistantOf(conversation).withConversation(conversation)
-    if (conversation.config == null) return assistant
-    // 助手自身的失效引用在读取设置时已清理，会话上固定的这份在这里滤掉
-    return assistant.copy(
-        mcpServers = assistant.mcpServers.filterTo(mutableSetOf()) { id -> mcpServers.any { it.id == id } },
-    )
-}
+fun Settings.getAssistantOf(conversation: Conversation): Assistant =
+    getStoredAssistantOf(conversation).withConversation(conversation)
 
 /** 会话使用的聊天模型；会话开始后内置搜索以会话上固定的开关为准。 */
 fun Settings.getChatModelOf(conversation: Conversation): Model? {

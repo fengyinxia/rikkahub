@@ -42,7 +42,6 @@ internal fun Settings.withBuiltInDefaults(): Settings {
 // 去重并清理无效引用
 internal fun Settings.withoutInvalidReferences(): Settings {
     val settings = this
-    val validMcpServerIds = settings.mcpServers.map { it.id }.toSet()
     val validQuickMessageIds = settings.quickMessages.map { it.id }.toSet()
     val validModelIds by lazy { settings.providers.flatMap { it.models }.mapTo(HashSet()) { it.id } }
     val asrProviders = settings.asrProviders.distinctBy { it.id }
@@ -57,10 +56,6 @@ internal fun Settings.withoutInvalidReferences(): Settings {
         },
         assistants = settings.assistants.distinctBy { it.id }.map { assistant ->
             assistant.copy(
-                // 过滤掉不存在的 MCP 服务器 ID
-                mcpServers = assistant.mcpServers.filter { serverId ->
-                    serverId in validMcpServerIds
-                }.toSet(),
                 // 过滤掉不存在的快捷消息 ID
                 quickMessageIds = assistant.quickMessageIds.filter { id ->
                     id in validQuickMessageIds
